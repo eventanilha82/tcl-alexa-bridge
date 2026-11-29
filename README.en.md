@@ -6,7 +6,7 @@ Use Alexa on a Brazilian TCL C6K with setup using the TV remote. The bridge mana
 
 **Version 0.4.1 · No root or firmware flashing · Community project, without Works with Alexa certification.** The app interface is currently in Portuguese.
 
-**0.4.1** fixes private core members and DEX string ordering in the runtime copy. See the [compatibility matrix](docs/en/compatibility-v0.4.1.md) and [QA](docs/en/qa-v0.4.1.md). The exact 10.60.03 build has not been tested; universal compatibility is not claimed.
+**0.4.1** fixes private core members and DEX string ordering in the runtime copy. See the [compatibility matrix](docs/en/compatibility-v0.4.1.md) and [QA](docs/en/qa-v0.4.1.md). The **10.60.03** sample passed the isolated Android test on the same C6K/G15. Code generation, account linking and Alexa commands with this Core still need end-to-end testing.
 
 ## Start here
 

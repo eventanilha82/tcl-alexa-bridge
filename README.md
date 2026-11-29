@@ -6,7 +6,7 @@ Use Alexa na TCL C6K brasileira com configuração pelo controle remoto da TV. A
 
 **Versão 0.4.1 · Sem root ou troca de firmware · Projeto comunitário, sem certificação Works with Alexa.** A interface do aplicativo está em português.
 
-A **0.4.1** corrige membros privados do núcleo e a ordenação DEX da cópia de execução. Confira a [matriz de compatibilidade](docs/compatibility-v0.4.1.md) e o [QA](docs/qa-v0.4.1.md). A 10.60.03 exata ainda não foi testada; não há garantia de compatibilidade universal.
+A **0.4.1** corrige membros privados do núcleo e a ordenação DEX da cópia de execução. Confira a [matriz de compatibilidade](docs/compatibility-v0.4.1.md) e o [QA](docs/qa-v0.4.1.md). A amostra **10.60.03** passou no teste Android isolado na mesma C6K/G15. A geração de código, o vínculo e os comandos da Alexa com esse Core ainda precisam de teste funcional.
 
 ## Comece aqui
 

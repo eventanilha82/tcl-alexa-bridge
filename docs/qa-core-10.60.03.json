@@ -1,0 +1,32 @@
+{
+  "checked_utc": "2026-11-29T21:51:26.689297+00:00",
+  "device": "TCL G15, Android 14 / API 34",
+  "bridge_release": "0.4.1",
+  "probe_source_commit": "4c7f9d9643f23ad4ba82948a76fe2ac95cfabf19",
+  "core_under_test": "10.60.03_10c4883_260908_overseaTV",
+  "core_sha256": "a0c46e9427f7ff0fea4324663a2243fdd67d9c025e878ebb595e4d10cd8fec50",
+  "probe_sha256": "7cf8f572ce3c2d75ff6a81d5a2ecf8f1ca64a0ec94c250d923a8d4fff900665b",
+  "instrumentation": {
+    "passed": true,
+    "checks": 61,
+    "cases": [
+      {
+        "asset": "core-1.apk",
+        "legacy_public_fields": true,
+        "selected_class_ownership_checked": true,
+        "checks": 60,
+        "passed": true
+      }
+    ]
+  },
+  "probe_uninstalled": true,
+  "production_snapshot_identical": true,
+  "production_bridge_status": {
+    "cloud_connected": "true",
+    "tcl_executor_connected": "true",
+    "native_state_persisted": "true",
+    "account_linked": "true"
+  },
+  "production_core": "10.58.16",
+  "live_linking_or_alexa_controls_tested_with_10_60_03": false
+}

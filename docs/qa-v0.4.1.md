@@ -25,6 +25,7 @@ Ambiente funcional: TCL C6K/G15 BR, Android 14/API 34, TTVSCore 10.58.16 e Smart
 | Voz pelo Echo, sem abrir a ponte | Usuário confirmou volume, desligar e ligar após a rodada automática |
 | Testes locais | 11 checks de reflexão e ordenação DEX dos 64 APKs passaram |
 | Probe Android isolado | 48/64 passaram; 16 bloqueados na preparação |
+| Probe da 10.60.03, em 29/11/2026 | 60 verificações do APK passaram no Android 14 |
 
 O primeiro emissor de teste falhou no Mac com “sem rota para o host” ao enviar unicast e encerrou antes do broadcast. O broadcast posterior acordou a TV. Após a TV ficar disponível novamente, o ciclo completo foi repetido com o emissor corrigido e passou numa única execução. O APK instalado foi copiado e seu SHA-256 conferiu exatamente com o asset desta release.
 
@@ -32,7 +33,7 @@ O primeiro emissor de teste falhou no Mac com “sem rota para o host” ao envi
 
 A correção detecta membros e estruturas; não usa uma lista de versões para escolher quais reparar. Os testes Java da coleção não certificam registro ou todos os comandos Alexa em cada APK, firmware, região ou TV. Consulte a [matriz completa](compatibility-v0.4.1.md).
 
-A 10.60.03 exata não foi obtida. Permanecem pendentes nova conta e uma noite em espera nesta versão. Primeira configuração e boot têm evidência histórica da 0.4.0, não foram repetidos na 0.4.1. Não há afirmação de compatibilidade universal ou paridade de 100%.
+A amostra **10.60.03** passou no teste Android isolado na mesma C6K/G15. A geração de código, o vínculo e os comandos da Alexa com esse Core ainda precisam de teste funcional. [Resultado do teste isolado](qa-core-10.60.03.json). Permanecem pendentes nova conta e uma noite em espera nesta versão. Primeira configuração e boot têm evidência histórica da 0.4.0, não foram repetidos na 0.4.1. Não há afirmação de compatibilidade universal ou paridade de 100%.
 
 ## Atualizar e relatar
 

@@ -32,7 +32,7 @@ The first test sender failed on the Mac with “no route to host” during unica
 
 The fix detects members and structures rather than selecting repairs by a version list. Collection Java tests do not qualify registration or every Alexa command for each APK, firmware, region or TV. See the [full matrix](compatibility-v0.4.1.md).
 
-The exact 10.60.03 artifact remains unavailable. A new account and overnight standby remain pending on this version. First setup and boot have historical 0.4.0 evidence and were not repeated on 0.4.1. There is no universal compatibility or 100% parity claim.
+The **10.60.03** sample passed the isolated Android test on the same C6K/G15. Code generation, account linking and Alexa commands with this Core still need end-to-end testing. [Sanitized probe result](../qa-core-10.60.03.json). A new account and overnight standby remain pending on this version. First setup and boot have historical 0.4.0 evidence and were not repeated on 0.4.1. There is no universal compatibility or 100% parity claim.
 
 ## Update and report
 

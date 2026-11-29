@@ -2,9 +2,20 @@
 
 [Português (Brasil)](../compatibility-v0.4.1.md) | **English** · [Home](../../README.en.md)
 
-The candidate fixes private TCSCore fields/constructors and DEX ordering in the bridge's runtime copy. The exact **10.60.03 sample has not been obtained** and is not certified by this study.
+The candidate fixes private TCSCore fields/constructors and DEX ordering in the bridge's runtime copy. The **10.60.03** sample passed the isolated Android test on the same C6K/G15. Code generation, account linking and Alexa commands with this Core still need end-to-end testing.
 
 The release also passed link-preserving update, persisted native renewal, socket/executor recovery and actual volume tests on the reference TV. See [0.4.1 QA](qa-v0.4.1.md) to distinguish these checks from the Java contracts and coverage limits.
+
+## TV models and test coverage
+
+| TV | Configuration | Evidence |
+|---|---|---|
+| TCL 55C6K/G15 BR | Android 14, firmware V8-0016T01-LF1V048, TTVSCore 10.58.16, SmartAlexa 6.13.25 | Functional tests passed for volume, power off and power on via Echo, plus a 60-second standby and wake cycle. |
+| Same TCL 55C6K/G15 BR | TCSCore 10.60.03 supplied to a separate diagnostic app | Android loaded the supplied APK and passed all 60 selected checks. The diagnostic app was removed and the live bridge stayed connected. |
+| TCL C6K (2026), community report | Exact model and software versions pending | User reported linking and power through routines. Volume and channel control remain open. |
+| TCL 55P635, Android 11, community report | Unpublished adaptation | User reported partial operation. Code and reproducible tests are pending. |
+
+The 55C6K/G15 BR is the only model with project-run functional validation. Core APK rows below describe samples tested on that television. The [10.60.03 sample](https://www.reddit.com/r/AutomacaoResidencial/comments/1xetpjw/comment/19t8enoeakd1g/) was contributed by Dry_Atmosphere_2704. [QA and evidence](qa-v0.4.1.md).
 
 ## Validated scope
 
@@ -74,6 +85,7 @@ All four passed after the correction. The TV's installed 10.58.16 and private-me
 | 10.58.00_edda857_251209_overseaTV | `e6bcc63c0d3f` | 51/51 | Java OK |
 | 10.58.16_06adf5c_260311_overseaTV | `9ab96a63748c` | 51/51 | Java OK |
 | 10.58.22_a1c6f66_260325_overseaTV | `d186f35fbd70` | 51/51 | Java OK |
+| 10.60.03_10c4883_260908_overseaTV | `a0c46e9427f7` | 51/51 | Java OK (60 checks, 29 Nov 2026) |
 | 10.60.15_422bf21_260617_overseaTV | `a905fd3c99c8` | 51/51 | Java OK |
 | 10.60.16_b625b27_260710_overseaTV | `db33aba008d5` | 51/51 | Java OK |
 | 10.60.17_560b6ed_260716_overseaTV | `67251c81e370` | 51/51 | Java OK |

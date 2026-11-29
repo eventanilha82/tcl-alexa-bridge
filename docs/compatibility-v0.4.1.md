@@ -2,9 +2,20 @@
 
 **Português (Brasil)** | [English](en/compatibility-v0.4.1.md) · [Início](../README.md)
 
-A versão corrige acessos a campos/construtores privados do TCSCore e a ordenação DEX da cópia de execução usada pela ponte. A versão exata **10.60.03 ainda não foi obtida** e não está certificada por este estudo.
+A versão corrige acessos a campos/construtores privados do TCSCore e a ordenação DEX da cópia de execução usada pela ponte. A amostra **10.60.03** passou no teste Android isolado na mesma C6K/G15. A geração de código, o vínculo e os comandos da Alexa com esse Core ainda precisam de teste funcional.
 
 A versão também passou por atualização preservando vínculo, renovação nativa persistida, recuperação de socket/executor e volume real na TV de referência. Consulte o [QA da 0.4.1](qa-v0.4.1.md) para separar esses testes dos contratos Java e das limites de cobertura.
+
+## Modelos de TV e escopo dos testes
+
+| TV | Configuração | Evidência |
+|---|---|---|
+| TCL 55C6K/G15 BR | Android 14, firmware V8-0016T01-LF1V048, TTVSCore 10.58.16, SmartAlexa 6.13.25 | Volume, desligar e ligar pelo Echo passaram, além do ciclo de 60 segundos em espera e despertar. |
+| Mesma TCL 55C6K/G15 BR | TCSCore 10.60.03 no app separado de diagnóstico | O Android carregou o APK fornecido e passou nas 60 verificações selecionadas. O app de diagnóstico foi removido e a ponte seguiu conectada. |
+| TCL C6K (2026), relato da comunidade | Modelo exato e versões pendentes | Usuário relatou vínculo e controle de energia por rotinas. Volume e canal seguem em investigação. |
+| TCL 55P635, Android 11, relato da comunidade | Adaptação ainda sem código publicado | Usuário relatou funcionamento parcial. Faltam código e testes reproduzíveis. |
+
+A 55C6K/G15 BR é o único modelo com validação funcional feita pelo projeto. As linhas abaixo registram amostras de Core testadas nessa TV. A [amostra 10.60.03](https://www.reddit.com/r/AutomacaoResidencial/comments/1xetpjw/comment/19t8enoeakd1g/) foi compartilhada por Dry_Atmosphere_2704. [QA e evidências](qa-v0.4.1.md).
 
 ## O que foi validado
 
@@ -74,6 +85,7 @@ As quatro versões passaram depois da correção. A 10.58.16 instalada na TV e a
 | 10.58.00_edda857_251209_overseaTV | `e6bcc63c0d3f` | 51/51 | Java OK |
 | 10.58.16_06adf5c_260311_overseaTV | `9ab96a63748c` | 51/51 | Java OK |
 | 10.58.22_a1c6f66_260325_overseaTV | `d186f35fbd70` | 51/51 | Java OK |
+| 10.60.03_10c4883_260908_overseaTV | `a0c46e9427f7` | 51/51 | Java OK (60 verificações, 29/11/2026) |
 | 10.60.15_422bf21_260617_overseaTV | `a905fd3c99c8` | 51/51 | Java OK |
 | 10.60.16_b625b27_260710_overseaTV | `db33aba008d5` | 51/51 | Java OK |
 | 10.60.17_560b6ed_260716_overseaTV | `67251c81e370` | 51/51 | Java OK |
