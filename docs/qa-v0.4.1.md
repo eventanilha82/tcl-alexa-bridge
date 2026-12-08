@@ -33,7 +33,7 @@ O primeiro emissor de teste falhou no Mac com “sem rota para o host” ao envi
 
 A correção detecta membros e estruturas; não usa uma lista de versões para escolher quais reparar. Os testes Java da coleção não certificam registro ou todos os comandos Alexa em cada APK, firmware, região ou TV. Consulte a [matriz completa](compatibility-v0.4.1.md).
 
-A amostra **10.60.03** passou no teste Android isolado na mesma C6K/G15. A geração de código, o vínculo e os comandos da Alexa com esse Core ainda precisam de teste funcional. [Resultado do teste isolado](qa-core-10.60.03.json). Permanecem pendentes nova conta e uma noite em espera nesta versão. Primeira configuração e boot têm evidência histórica da 0.4.0, não foram repetidos na 0.4.1. Não há afirmação de compatibilidade universal ou paridade de 100%.
+A amostra **10.60.03** passou em 60 verificações isoladas na C6K/G15. O caso foi encerrado com confirmação de funcionamento informada pelo mantenedor. O [relato público inicial](https://www.reddit.com/r/AutomacaoResidencial/comments/1xetpjw/) documenta o vínculo após voltar à **10.58.16**; ele não comprova pareamento novo nem lista quais comandos passaram com a **10.60.03** ativa. [Resultado do teste isolado](qa-core-10.60.03.json). Permanecem pendentes nova conta e uma noite em espera nesta versão. Primeira configuração e boot têm evidência histórica da 0.4.0, não foram repetidos na 0.4.1. Não há afirmação de compatibilidade universal ou paridade de 100%.
 
 ## Atualizar e relatar
 

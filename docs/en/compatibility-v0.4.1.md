@@ -2,7 +2,7 @@
 
 [Português (Brasil)](../compatibility-v0.4.1.md) | **English** · [Home](../../README.en.md)
 
-The candidate fixes private TCSCore fields/constructors and DEX ordering in the bridge's runtime copy. The **10.60.03** sample passed the isolated Android test on the same C6K/G15. Code generation, account linking and Alexa commands with this Core still need end-to-end testing.
+The candidate fixes private TCSCore fields/constructors and DEX ordering in the bridge's runtime copy. The **10.60.03** sample passed 60 isolated checks on the C6K/G15. The maintainer reported community confirmation that the setup works and closed the case. The [initial public report](https://www.reddit.com/r/AutomacaoResidencial/comments/1xetpjw/alexa_na_tcl_c6k_brasileira_ponte_gratuita_com/) documents linking after reverting to **10.58.16**; it does not verify fresh linking or list which commands passed with **10.60.03** active.
 
 The release also passed link-preserving update, persisted native renewal, socket/executor recovery and actual volume tests on the reference TV. See [0.4.1 QA](qa-v0.4.1.md) to distinguish these checks from the Java contracts and coverage limits.
 

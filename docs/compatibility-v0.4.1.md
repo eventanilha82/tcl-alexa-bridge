@@ -2,7 +2,7 @@
 
 **Português (Brasil)** | [English](en/compatibility-v0.4.1.md) · [Início](../README.md)
 
-A versão corrige acessos a campos/construtores privados do TCSCore e a ordenação DEX da cópia de execução usada pela ponte. A amostra **10.60.03** passou no teste Android isolado na mesma C6K/G15. A geração de código, o vínculo e os comandos da Alexa com esse Core ainda precisam de teste funcional.
+A versão corrige acessos a campos/construtores privados do TCSCore e a ordenação DEX da cópia de execução usada pela ponte. A amostra **10.60.03** passou em 60 verificações isoladas na C6K/G15. O caso foi encerrado com confirmação de funcionamento informada pelo mantenedor. O [relato público inicial](https://www.reddit.com/r/AutomacaoResidencial/comments/1xetpjw/) documenta o vínculo após voltar à **10.58.16**; ele não comprova pareamento novo nem lista quais comandos passaram com a **10.60.03** ativa.
 
 A versão também passou por atualização preservando vínculo, renovação nativa persistida, recuperação de socket/executor e volume real na TV de referência. Consulte o [QA da 0.4.1](qa-v0.4.1.md) para separar esses testes dos contratos Java e das limites de cobertura.
 
