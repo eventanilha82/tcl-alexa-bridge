@@ -48,7 +48,7 @@ public class SetupActivity extends Activity {
     button("Abrir configurações da TV",()->openDeveloperSettings());
     button("Como habilitar as opções de desenvolvedor",()->new AlertDialog.Builder(this).setTitle("Preparar a TV pelo controle").setMessage("Em Configurações → Sistema → Sobre, selecione a versão/compilação do Android TV sete vezes. Volte a Sistema, abra Opções do desenvolvedor e ative Depuração USB/por rede, conforme o menu da TCL. Volte ao app. Nenhum comando ou computador é necessário.\n\nSe esta TV não oferecer ADB pela rede na porta 5555, a preparação local não estará disponível neste firmware.").setPositiveButton("Entendi",null).show());
     standby=new CheckBox(this);standby.setText("Permitir ligar a TV por Alexa em espera");standby.setTextColor(Color.WHITE);standby.setTextSize(16);standby.setChecked(PowerCompatibility.enabled(this));body.addView(standby);
-    body.addView(text("Essa opção pode aumentar o consumo em espera. Você poderá restaurar a configuração anterior depois.",15,Aurora.MUTED));
+    body.addView(text("Essa opção configura a espera por rede e pode aumentar o consumo. No Android 13 ou superior, também concede à ponte acesso a configurações protegidas para alterar a política de espera do sistema. Você pode restaurar os ajustes anteriores.",15,Aurora.MUTED));
     progress=text("",15,Color.rgb(150,218,246));progress.setVisibility(View.GONE);body.addView(progress);
     primary=button("Autorizar e preparar",()->runPreparation());button("Voltar",()->{if(busy)cancelPreparation();else showStep(0);});
   }

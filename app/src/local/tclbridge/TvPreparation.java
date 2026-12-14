@@ -25,17 +25,32 @@ final class TvPreparation {
     if(!original.matches("0|1|null"))throw new java.io.IOException("Estado anterior da espera por rede indisponível");
     adb.shell(original.equals("null")?"settings delete system tcl_sys_network_standby_enabled":"settings put system tcl_sys_network_standby_enabled "+original);verifyNetworkStandby(adb,original);
   }
-  static void restorePower(Context c)throws Exception{
+  static synchronized void restorePower(Context c)throws Exception{
     SharedPreferences p=c.getSharedPreferences("bridge",0);
     if(p.contains("network_standby_original_value")||p.contains("network_standby_original")){
       LocalAdb adb=new LocalAdb();
-      try{adb.connect(message->{});restoreNetworkStandby(adb,p.getString("network_standby_original_value",String.valueOf(p.getInt("network_standby_original",0))));}
+      try{adb.connect(message->{});restorePower(c,adb,p);}
       finally{adb.close();}
-    }
-    if(PowerCompatibility.enabled(c)||p.contains("standby_original"))PowerCompatibility.setEnabled(c,false);
+    }else restorePower(c,null,p);
+  }
+  private static void restorePower(Context c,LocalAdb adb,SharedPreferences p)throws Exception{
+    String original=p.getString("network_standby_original_value",
+      p.contains("network_standby_original")?String.valueOf(p.getInt("network_standby_original",0)):null);
+    if(original!=null){
+      String before=networkStandby(adb);
+      PowerAttempt.run(()->{
+        if(!before.equals(original))restoreNetworkStandby(adb,original);
+        if(PowerCompatibility.enabled(c)||p.contains("standby_original"))PowerCompatibility.setEnabled(c,false);
+      },()->restoreNetworkStandby(adb,before));
+    }else if(PowerCompatibility.enabled(c)||p.contains("standby_original"))PowerCompatibility.setEnabled(c,false);
     if(!p.edit().remove("network_standby_original_value").remove("network_standby_original").commit())throw new java.io.IOException("Não foi possível salvar a restauração");
   }
-  static void run(Context c,LocalAdb adb,boolean standby,boolean saveProfile,Consumer<String> progress)throws Exception{
+  private static String networkStandby(LocalAdb adb)throws Exception{
+    String value=adb.shell("settings get system tcl_sys_network_standby_enabled");
+    if(!value.matches("0|1|null"))throw new java.io.IOException("Estado de espera por rede não reconhecido");
+    return value;
+  }
+  static synchronized void run(Context c,LocalAdb adb,boolean standby,boolean saveProfile,Consumer<String> progress)throws Exception{
     if(!"local.tclbridge".equals(c.getPackageName()))throw new IllegalStateException("Pacote de instalação incompatível");
     adb.connect(progress);
     DeviceIdentity.Detected detected=null;
@@ -43,28 +58,31 @@ final class TvPreparation {
     progress.accept("Preparando o início automático e os controles…");
     String[] commands={
       "pm enable com.tcl.smartalexa",
-      "cmd appops set local.tclbridge AUTO_START allow","cmd appops set --uid local.tclbridge AUTO_START allow",
-      "cmd appops set local.tclbridge ASSOC_START allow","cmd appops set --uid local.tclbridge ASSOC_START allow",
       "cmd appops set local.tclbridge RUN_ANY_IN_BACKGROUND allow","cmd appops set local.tclbridge SYSTEM_ALERT_WINDOW allow",
       "cmd appops set local.tclbridge TURN_SCREEN_ON allow","cmd appops set local.tclbridge WRITE_SETTINGS allow",
       "pm grant local.tclbridge android.permission.POST_NOTIFICATIONS","cmd deviceidle whitelist +local.tclbridge","cmd appops write-settings"};
     for(String command:commands)if(Build.VERSION.SDK_INT>=33||!command.contains("POST_NOTIFICATIONS"))adb.shell(command);
+    for(String op:new String[]{"AUTO_START","ASSOC_START"})for(String uid:new String[]{"","--uid "})try{
+      adb.shell("cmd appops set "+uid+"local.tclbridge "+op+" allow");
+    }catch(LocalAdb.ShellRejected rejected){
+      if(!PowerAttempt.unsupportedVendorOp(op,rejected.output))throw rejected;
+      progress.accept("O firmware não oferece "+op+"; seguindo sem esse ajuste opcional.");
+    }
     if(adb.isClosed())throw new java.io.IOException("Preparação cancelada");
     SharedPreferences settings=c.getSharedPreferences("bridge",0);
     if(standby){progress.accept("Preparando o despertar por Alexa…");if(PowerCompatibility.hasLowPowerStandby())adb.shell("pm grant local.tclbridge android.permission.WRITE_SECURE_SETTINGS");
-      if(!settings.contains("network_standby_original_value")){String original=settings.contains("network_standby_original")?String.valueOf(settings.getInt("network_standby_original",0)):adb.shell("settings get system tcl_sys_network_standby_enabled");if(!original.matches("0|1|null"))throw new java.io.IOException("Estado de espera por rede não reconhecido");if(!settings.edit().putString("network_standby_original_value",original).commit())throw new java.io.IOException("Não foi possível salvar a espera anterior");}
-      try{
-        adb.shell("settings put system tcl_sys_network_standby_enabled 1");verifyNetworkStandby(adb,"1");
-        if(adb.isClosed())throw new java.io.IOException("Preparação cancelada");PowerCompatibility.setEnabled(c,true);
-      }catch(Exception failure){
-        if(!adb.isClosed())try{restoreNetworkStandby(adb,settings.getString("network_standby_original_value",""));}catch(Exception rollback){failure.addSuppressed(rollback);}
-        throw failure;
+      String before=networkStandby(adb);
+      if(!settings.contains("network_standby_original_value")){
+        String original=settings.contains("network_standby_original")?String.valueOf(settings.getInt("network_standby_original",0)):before;
+        if(!original.matches("0|1|null")||!settings.edit().putString("network_standby_original_value",original).commit())
+          throw new java.io.IOException("Não foi possível salvar a espera anterior");
       }
-    }else{
-      if(settings.contains("network_standby_original_value")){String original=settings.getString("network_standby_original_value","");if(!original.matches("0|1|null"))throw new java.io.IOException("Não foi possível recuperar o estado anterior da rede");restoreNetworkStandby(adb,original);}
-      if(PowerCompatibility.enabled(c)||settings.contains("standby_original"))PowerCompatibility.setEnabled(c,false);
-      settings.edit().remove("network_standby_original_value").remove("network_standby_original").commit();
-    }
+      PowerAttempt.run(()->{
+        if(!"1".equals(before)){restoreNetworkStandby(adb,"1");}
+        if(adb.isClosed())throw new java.io.IOException("Preparação cancelada");
+        PowerCompatibility.setEnabled(c,true);
+      },()->{if(!"1".equals(before))restoreNetworkStandby(adb,before);});
+    }else restorePower(c,adb,settings);
     if(adb.isClosed())throw new java.io.IOException("Preparação cancelada");
     if(detected!=null&&saveProfile)RegistryClient.installDetected(c,detected);
     c.getSharedPreferences("bridge",0).edit().putBoolean("autostart",true).putInt("setup_permissions_version",1).commit();

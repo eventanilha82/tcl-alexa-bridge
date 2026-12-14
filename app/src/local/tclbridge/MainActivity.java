@@ -63,14 +63,27 @@ public class MainActivity extends Activity {
       primary=button("Testar com Alexa",true,R.drawable.ic_hearing,this::chooseCommand);
       button("Despertar por rede",false,R.drawable.ic_bolt,()->panel("energy"));
       button("Canal favorito",false,0,this::favorite);
+      button("Diagnóstico local",false,R.drawable.ic_hearing,()->panel("local"));
       button("Resumo para suporte",false,0,this::shareSummary);
       button("Mais opções",false,R.drawable.ic_settings,this::settings);
       button("Voltar",false,0,()->panel("home"));
+    }else if(next.equals("local")){
+      title("Diagnóstico local");label("Verifique os componentes e o executor mesmo quando a Alexa não responder.",21,Aurora.MUTED);
+      observation=Aurora.text(this,"",20,Aurora.MUTED);body.addView(observation);
+      primary=button("Verificar componentes TCL",true,0,()->{
+        Button scan=primary;scan.setEnabled(false);observation.setText("Verificando componentes…");
+        new Thread(()->{JSONObject result=TvPreparation.components(this);runOnUiThread(()->{
+          if(!isFinishing()&&!isDestroyed()&&primary==scan){observation.setText(result.optString("message"));scan.setEnabled(true);if(frame.findFocus()==null)scan.requestFocus();}
+        });},"check-tcl-components").start();
+      });
+      button("Testar executor de volume",false,0,this::testLocalVolume);
+      button("Resumo para suporte",false,0,this::shareSummary);
+      button("Voltar",false,0,()->panel("settings"));
     }else if(next.equals("test")){
       title("Teste com Alexa");
       String channel=prefs().getString("favorite_channel","");
       String phrase=CommandChecks.phrase(command,channel);
-      label("Diga ao Echo: “Alexa, "+phrase+".” Use o nome da TV cadastrado no app Alexa.",22,Aurora.INK);
+      detail=Aurora.text(this,"Diga ao Echo: “Alexa, "+phrase+".” Use o nome da TV cadastrado no app Alexa.",22,Aurora.INK);body.addView(detail);
       observation=Aurora.text(this,"",20,Aurora.MUTED);body.addView(observation);
       primary=button("Começar a escutar",true,0,this::armCommand);
       markEffect=button("O efeito aconteceu",false,0,()->{effect="Confirmado por você";watching=false;render();});
@@ -117,10 +130,23 @@ public class MainActivity extends Activity {
       if(channel.isEmpty()){field.setError("Informe um número como 30 ou 30.1");return;}
       prefs().edit().putString("favorite_channel",channel).apply();dialog.dismiss();testBack=page;command=5;watching=false;armed=0;attemptId=0;effect="";executorStatus="";panel("test");});
   }
+  void testLocalVolume(){
+    state=readState();
+    if(!live()||!state.optBoolean("executor")||state.optBoolean("draining")||!prefs().getBoolean("enabled",false)){
+      toast("Executor local indisponível. Verifique os componentes ou reconecte a ponte.");return;
+    }
+    testBack="local";command=0;armed=0;attemptId=0;watching=false;effect="";executorStatus="";panel("test");
+    detail.setText("Teste local: solicita ao SmartAlexa o volume atual. Pode aparecer um indicador; o nível não deve mudar.");
+    primary.setText("Repetir teste local");primary.setOnClickListener(v->testLocalVolume());
+    beginObservation();start("SELF_TEST");
+  }
+  void beginObservation(){
+    armed=SystemClock.elapsedRealtime();watching=true;attemptId=0;effect="";executorStatus="";render();
+  }
   void armCommand(){
     state=readState();
-    if(!ready()){toast("A ponte precisa estar conectada e pronta. Volte ao painel para reconectar.");return;}
-    armed=SystemClock.elapsedRealtime();watching=true;attemptId=0;effect="";executorStatus="";render();
+    if(!ready())toast("A ponte não está pronta. O teste vai registrar se algum comando chegar.");
+    beginObservation();
   }
   void renderTest(){
     if(watching){
@@ -135,9 +161,14 @@ public class MainActivity extends Activity {
     String got=attemptId!=0?"Recebido":armed==0?"A iniciar":watching?"Aguardando":"Não observado nesta tentativa";
     String response="ok".equals(executorStatus)?"Aceitou":"error".equals(executorStatus)?"Retornou erro":"timeout".equals(executorStatus)?"Sem resposta":"pending".equals(executorStatus)?"Aguardando":"Não observado";
     String action="missing".equals(executorStatus)?"Confira o nome da TV e se a skill oferece esse comando.":"error".equals(executorStatus)||"timeout".equals(executorStatus)?"Confira a entrada, o app ou o sintonizador usado. O vínculo não foi alterado.":"";
-    observation.setText("Comando recebido: "+got+"\nSmartAlexa: "+response+"\nEfeito na TV: "+(effect.isEmpty()?"Não confirmado":effect)+(action.isEmpty()?"":"\n\n"+action));
-    primary.setText(watching?"Recomeçar a escuta":armed>0?"Testar novamente":"Começar a escutar");
-    show(markEffect,armed>0&&!watching);show(markNoEffect,armed>0&&!watching);
+    String result="Comando recebido: "+got+"\nSmartAlexa: "+response+"\nEfeito na TV: "+(effect.isEmpty()?"Não confirmado":effect);
+    observation.setText(result+(action.isEmpty()?"":"\n\n"+action));
+    if(armed>0&&!watching){
+      String report=CommandChecks.NAMES[command]+("local".equals(testBack)?" (teste local)":" (teste por voz)")+"\n"+result;
+      if(!report.equals(prefs().getString("last_command_summary","")))prefs().edit().putString("last_command_summary",report).apply();
+    }
+    primary.setText("local".equals(testBack)?"Repetir teste local":watching?"Recomeçar a escuta":armed>0?"Testar novamente":"Começar a escutar");
+    show(markEffect,armed>0&&!watching&&!"local".equals(testBack));show(markNoEffect,armed>0&&!watching&&!"local".equals(testBack));
   }
   void show(Button button,boolean enabled){if(button.getVisibility()==(enabled?View.VISIBLE:View.GONE))return;if(!enabled&&button.hasFocus()&&primary!=null)primary.requestFocus();button.setVisibility(enabled?View.VISIBLE:View.GONE);}
   void render(){
@@ -154,7 +185,7 @@ public class MainActivity extends Activity {
     else if(page.equals("energy")){
       boolean configured=Settings.System.getInt(getContentResolver(),"tcl_sys_network_standby_enabled",0)==1;
       String policy=state.optString("standby_policy","unknown");
-      energy.setText("Espera por rede: "+(configured?"Ativada":"Não detectada")+"\n"+(policy.equals("legacy")?"Política de espera deste Android: anterior ao Android 13.":"Restrição Android de espera: "+(policy.equals("restricted")?"Ativa":policy.equals("open")?"Desativada":"Ainda não verificada"))+"\n"+StandbyCheck.summary(this));
+      energy.setText("Espera por rede: "+(configured?"Ativada":"Não detectada")+"\n"+(policy.equals("legacy")?"Política de espera deste Android: anterior ao Android 13.":"Restrição Android de espera: "+(policy.equals("restricted")?"Ativa":policy.equals("open")?"Desativada":policy.equals("pending")?"Aguardando confirmação do Android":"Ainda não verificada"))+"\n"+StandbyCheck.summary(this));
       show(markWake,StandbyCheck.canConfirm(this));
     }
   }
@@ -165,7 +196,7 @@ public class MainActivity extends Activity {
       .setNegativeButton("Voltar",null).setPositiveButton("Restaurar",(dialog,which)->{
         energyWorking=true;
         new Thread(()->{String message;
-          try{TvPreparation.restorePower(this);message="Ajuste anterior restaurado.";}
+          try{TvPreparation.restorePower(this);message="Ajuste anterior gravado. Confira a política efetiva nesta tela.";}
           catch(Exception e){message="A restauração não foi confirmada. Confira a depuração por rede e tente novamente.";}
           final String result=message;runOnUiThread(()->{energyWorking=false;if(!isFinishing())toast(result);});
         },"restore-standby").start();
@@ -174,8 +205,9 @@ public class MainActivity extends Activity {
   void shareSummary(){
     state=readState();
     String summary="Central Alexa "+packageVersion(getPackageName())+" • Android API "+Build.VERSION.SDK_INT+"\nTTVSCore: "+packageVersion("com.tcl.ttvs")+"\nSmartAlexa: "+packageVersion("com.tcl.smartalexa")+"\nVínculo detectado: "+linked()+"\nConexão TCL: "+(live()&&state.optBoolean("connected"))+"\nControles prontos: "+ready()+"\n"+StandbyCheck.summary(this);
-    new AlertDialog.Builder(this).setTitle("Resumo para suporte").setMessage(summary).setNegativeButton("Voltar",null).setPositiveButton("Copiar resumo",(d,w)->{
-      ((android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Central Alexa",summary));toast("Resumo copiado");
+    String report=summary+"\n\nÚltimo teste: "+prefs().getString("last_command_summary","Nenhum concluído.");
+    new AlertDialog.Builder(this).setTitle("Resumo para suporte").setMessage(report).setNegativeButton("Voltar",null).setPositiveButton("Copiar resumo",(d,w)->{
+      ((android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Central Alexa",report));toast("Resumo copiado");
     }).show();
   }
   String packageVersion(String pkg){try{android.content.pm.PackageInfo i=getPackageManager().getPackageInfo(pkg,0);String version=i.versionName;return version!=null&&version.matches("[a-zA-Z0-9._-]{1,80}")?version+" ("+i.getLongVersionCode()+")":String.valueOf(i.getLongVersionCode());}catch(Exception e){return "ausente";}}
@@ -200,7 +232,7 @@ public class MainActivity extends Activity {
   }).show();}
   void open(Intent i){try{startActivity(i);}catch(Exception e){toast("Configuração indisponível nesta TV");}}
   void toast(String text){Toast.makeText(this,text,Toast.LENGTH_LONG).show();}
-  @Override public void onBackPressed(){if("home".equals(page))super.onBackPressed();else panel("energy".equals(page)?"settings":"test".equals(page)?testBack:"home");}
+  @Override public void onBackPressed(){if("home".equals(page))super.onBackPressed();else panel("energy".equals(page)||"local".equals(page)?"settings":"test".equals(page)?testBack:"home");}
   @Override protected void onResume(){super.onResume();if(frame!=null)handler.post(refresh);}
   @Override protected void onPause(){handler.removeCallbacks(refresh);super.onPause();}
 }

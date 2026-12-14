@@ -42,6 +42,7 @@ public class BridgeService extends Service {
     wake=((PowerManager)getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"TCLBridge:connection");wake.acquire();
     ensureWakeSupport();
     RecoveryJob.schedule(this);
+    StandbyCheck.observerStarted();
     screenObserver=new BroadcastReceiver(){@Override public void onReceive(Context c,Intent i){
       if(Intent.ACTION_SCREEN_ON.equals(i.getAction()))StandbyCheck.screen(c,true);
       else if(Intent.ACTION_SCREEN_OFF.equals(i.getAction()))StandbyCheck.screen(c,false);
@@ -261,7 +262,7 @@ public class BridgeService extends Service {
     if(active!=null)try{long expiry=active.credentials().optLong("expires_at");out.println("token_expires_at="+expiry);out.println("token_remaining_seconds="+Math.max(0,expiry-System.currentTimeMillis()/1000));}catch(Exception ignored){}
     for(String event:events)out.println(event);
   }
-  @Override public void onDestroy(){interruptedAuth=core!=null&&core.pendingSubscriptions()>0;if(interruptedAuth)event("Android encerrou durante autenticação; resposta do servidor pode estar incerta");alive=false;generation++;if(screenObserver!=null)try{unregisterReceiver(screenObserver);}catch(IllegalArgumentException ignored){}if(networkCallback!=null)try{((ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE)).unregisterNetworkCallback(networkCallback);}catch(Exception ignored){}main.removeCallbacksAndMessages(null);if(core!=null){core.stop();core=null;}if(wakeSupport!=null)wakeSupport.stop();net.shutdownNow();
+  @Override public void onDestroy(){interruptedAuth=core!=null&&core.pendingSubscriptions()>0;if(interruptedAuth)event("Android encerrou durante autenticação; resposta do servidor pode estar incerta");alive=false;generation++;StandbyCheck.observerStopped();if(screenObserver!=null)try{unregisterReceiver(screenObserver);}catch(IllegalArgumentException ignored){}if(networkCallback!=null)try{((ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE)).unregisterNetworkCallback(networkCallback);}catch(Exception ignored){}main.removeCallbacksAndMessages(null);if(core!=null){core.stop();core=null;}if(wakeSupport!=null)wakeSupport.stop();net.shutdownNow();
     if(wake!=null&&wake.isHeld())wake.release();writeState();event("Companion encerrado");super.onDestroy();
   }
 }

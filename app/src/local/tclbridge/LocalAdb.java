@@ -30,6 +30,10 @@ final class LocalAdb implements Closeable {
     }
     throw new SocketTimeoutException("Autorização não concluída");
   }
+  static final class ShellRejected extends IOException {
+    final String output;
+    ShellRejected(String output){super("A TV recusou uma etapa da preparação");this.output=output;}
+  }
   String shell(String fixedCommand)throws IOException{
     if(closed)throw new IOException("Sessão encerrada");
     // Package-private callers supply fixed commands only; never exposed through intents or text fields.
@@ -44,7 +48,9 @@ final class LocalAdb implements Closeable {
       if(p.command==OKAY){remote=p.arg0;continue;}
       if(p.command==WRTE){remote=p.arg0;if(data.size()+p.data.length>262144)throw new IOException("Resposta de configuração muito longa");data.write(p.data);send(OKAY,id,remote,new byte[0]);continue;}
       if(p.command==CLSE){String value=data.toString("UTF-8");int mark=value.lastIndexOf("\n__TCLBRIDGE_EXIT__");
-        if(mark<0||!value.substring(mark).trim().equals("__TCLBRIDGE_EXIT__0"))throw new IOException("A TV recusou uma etapa da preparação");return value.substring(0,mark).trim();}
+        if(mark<0)throw new IOException("Resposta de configuração sem estado de saída");
+        String output=value.substring(0,mark).trim();
+        if(!value.substring(mark).trim().equals("__TCLBRIDGE_EXIT__0"))throw new ShellRejected(output);return output;}
       throw new IOException("Resposta de configuração inesperada");
     }
   }
