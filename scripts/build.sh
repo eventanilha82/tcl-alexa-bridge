@@ -20,6 +20,8 @@ PY
   keytool -genkeypair -keystore "$BRIDGE_PRIVATE/signing.p12" -storetype PKCS12 -storepass:file "$BRIDGE_PRIVATE/signing-pass.txt" -alias bridge -keyalg RSA -keysize 2048 -validity 3650 -dname 'CN=Community TV Bridge'
   chmod 600 "$BRIDGE_PRIVATE/signing.p12"
 fi
+mkdir -p "$BRIDGE_OUT/generated"
+"$BRIDGE_TOOLS/aapt" package -f -J "$BRIDGE_OUT/generated" -M "$BRIDGE_ROOT/app/AndroidManifest.xml" -I "$BRIDGE_ANDROID" -S "$BRIDGE_ROOT/app/res" -A "$BRIDGE_ROOT/app/assets" -F "$BRIDGE_OUT/unsigned.apk"
 python3 - "$BRIDGE_ROOT" <<'PY'
 import pathlib,sys,subprocess
 root=pathlib.Path(sys.argv[1]);classes=root/'build/classes'
@@ -28,12 +30,11 @@ for p in (root/'build/dex').glob('classes*.dex'):p.unlink()
 import os
 sdk=os.environ.get('ANDROID_SDK_ROOT',os.environ.get('ANDROID_HOME',''))
 android=os.environ.get('BRIDGE_ANDROID_JAR',sdk+'/platforms/android-34/android.jar')
-sources=sorted(str(p) for p in (root/'app/src').rglob('*.java'))
+sources=sorted(str(p) for p in list((root/'app/src').rglob('*.java'))+list((root/'build/generated').rglob('R.java')))
 subprocess.run(['javac','--release','8','-cp',android+os.pathsep+os.environ['BRIDGE_DEPENDENCIES'],'-d',str(classes),*sources],check=True)
 PY
 jar cf "$BRIDGE_OUT/app.jar" -C "$BRIDGE_OUT/classes" .
-"$BRIDGE_TOOLS/d8" --min-api 34 --lib "$BRIDGE_ANDROID" --output "$BRIDGE_OUT/dex" "$BRIDGE_OUT/app.jar" "${BRIDGE_DEPENDENCY_JARS[@]}"
-"$BRIDGE_TOOLS/aapt" package -f -M "$BRIDGE_ROOT/app/AndroidManifest.xml" -I "$BRIDGE_ANDROID" -S "$BRIDGE_ROOT/app/res" -A "$BRIDGE_ROOT/app/assets" -F "$BRIDGE_OUT/unsigned.apk"
+"$BRIDGE_TOOLS/d8" --min-api 30 --lib "$BRIDGE_ANDROID" --output "$BRIDGE_OUT/dex" "$BRIDGE_OUT/app.jar" "${BRIDGE_DEPENDENCY_JARS[@]}"
 python3 - "$BRIDGE_OUT" <<'PY'
 import pathlib,sys,zipfile
 root=pathlib.Path(sys.argv[1])

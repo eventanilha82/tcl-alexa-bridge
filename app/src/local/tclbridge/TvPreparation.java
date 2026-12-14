@@ -9,7 +9,8 @@ final class TvPreparation {
   static boolean hasProfile(Context c){try{RegistryClient.profile(c);return true;}catch(Exception e){return false;}}
   static boolean nativeReady(Context c){try{return NativeSigner.dryRun(c).optBoolean("verified")&&c.getPackageManager().getPackageInfo("com.tcl.smartalexa",0).getLongVersionCode()>=613250000L;}catch(Exception e){return false;}}
   static org.json.JSONObject components(Context c){org.json.JSONObject result=new org.json.JSONObject();try{
-    try{if(!NativeSigner.dryRun(c).optBoolean("verified"))throw new Exception();}catch(Exception e){return result.put("ready",false).put("message","TTVSCore de sistema ausente ou incompatível. Este assistente requer uma TV TCL compatível.");}
+    try{c.getPackageManager().getApplicationInfo("com.tcl.ttvs",0);}catch(PackageManager.NameNotFoundException e){return result.put("ready",false).put("message","O núcleo TCL (TTVSCore) não está instalado neste firmware.");}
+    try{if(!NativeSigner.dryRun(c).optBoolean("verified"))throw new Exception();}catch(Exception e){return result.put("ready",false).put("message","O núcleo TCL foi encontrado, mas não passou na verificação de compatibilidade deste firmware.");}
     android.content.pm.PackageInfo smart;
     try{smart=c.getPackageManager().getPackageInfo("com.tcl.smartalexa",PackageManager.GET_SIGNING_CERTIFICATES);}catch(PackageManager.NameNotFoundException e){return result.put("ready",false).put("can_install_smartalexa",true).put("message","Falta instalar o SmartAlexa original da TCL.");}
     boolean certificate=smart.signingInfo!=null&&smart.signingInfo.getApkContentsSigners().length==1&&SmartAlexaInstaller.CERT.equals(SmartAlexaInstaller.hex(java.security.MessageDigest.getInstance("SHA-256").digest(smart.signingInfo.getApkContentsSigners()[0].toByteArray())));
@@ -17,6 +18,23 @@ final class TvPreparation {
     if(smart.getLongVersionCode()<613250000L)return result.put("ready",false).put("can_install_smartalexa",true).put("message","Atualize o SmartAlexa para a versão validada neste projeto.");
     return result.put("ready",true).put("message",smart.applicationInfo!=null&&!smart.applicationInfo.enabled?"SmartAlexa original detectado. Ele será ativado na preparação.":"TTVSCore e SmartAlexa originais disponíveis nesta TV.");
   }catch(Exception e){try{result.put("ready",false).put("message","Não foi possível verificar os componentes da TV. Tente novamente.");}catch(Exception ignored){}return result;}}
+  static void verifyNetworkStandby(LocalAdb adb,String value)throws Exception{
+    if(!value.equals(adb.shell("settings get system tcl_sys_network_standby_enabled")))throw new java.io.IOException("A TV não confirmou o ajuste de espera por rede");
+  }
+  static void restoreNetworkStandby(LocalAdb adb,String original)throws Exception{
+    if(!original.matches("0|1|null"))throw new java.io.IOException("Estado anterior da espera por rede indisponível");
+    adb.shell(original.equals("null")?"settings delete system tcl_sys_network_standby_enabled":"settings put system tcl_sys_network_standby_enabled "+original);verifyNetworkStandby(adb,original);
+  }
+  static void restorePower(Context c)throws Exception{
+    SharedPreferences p=c.getSharedPreferences("bridge",0);
+    if(p.contains("network_standby_original_value")||p.contains("network_standby_original")){
+      LocalAdb adb=new LocalAdb();
+      try{adb.connect(message->{});restoreNetworkStandby(adb,p.getString("network_standby_original_value",String.valueOf(p.getInt("network_standby_original",0))));}
+      finally{adb.close();}
+    }
+    if(PowerCompatibility.enabled(c)||p.contains("standby_original"))PowerCompatibility.setEnabled(c,false);
+    if(!p.edit().remove("network_standby_original_value").remove("network_standby_original").commit())throw new java.io.IOException("Não foi possível salvar a restauração");
+  }
   static void run(Context c,LocalAdb adb,boolean standby,boolean saveProfile,Consumer<String> progress)throws Exception{
     if(!"local.tclbridge".equals(c.getPackageName()))throw new IllegalStateException("Pacote de instalação incompatível");
     adb.connect(progress);
@@ -30,15 +48,21 @@ final class TvPreparation {
       "cmd appops set local.tclbridge RUN_ANY_IN_BACKGROUND allow","cmd appops set local.tclbridge SYSTEM_ALERT_WINDOW allow",
       "cmd appops set local.tclbridge TURN_SCREEN_ON allow","cmd appops set local.tclbridge WRITE_SETTINGS allow",
       "pm grant local.tclbridge android.permission.POST_NOTIFICATIONS","cmd deviceidle whitelist +local.tclbridge","cmd appops write-settings"};
-    for(String command:commands)adb.shell(command);
+    for(String command:commands)if(Build.VERSION.SDK_INT>=33||!command.contains("POST_NOTIFICATIONS"))adb.shell(command);
     if(adb.isClosed())throw new java.io.IOException("Preparação cancelada");
     SharedPreferences settings=c.getSharedPreferences("bridge",0);
-    if(standby){progress.accept("Preparando o despertar por Alexa…");adb.shell("pm grant local.tclbridge android.permission.WRITE_SECURE_SETTINGS");
-      if(!settings.contains("network_standby_original_value")){String original=settings.contains("network_standby_original")?String.valueOf(settings.getInt("network_standby_original",0)):adb.shell("settings get system tcl_sys_network_standby_enabled");if(!original.matches("0|1|null"))throw new java.io.IOException("Estado de espera por rede não reconhecido");settings.edit().putString("network_standby_original_value",original).commit();}
-      adb.shell("settings put system tcl_sys_network_standby_enabled 1");if(adb.isClosed())throw new java.io.IOException("Preparação cancelada");PowerCompatibility.setEnabled(c,true);
+    if(standby){progress.accept("Preparando o despertar por Alexa…");if(PowerCompatibility.hasLowPowerStandby())adb.shell("pm grant local.tclbridge android.permission.WRITE_SECURE_SETTINGS");
+      if(!settings.contains("network_standby_original_value")){String original=settings.contains("network_standby_original")?String.valueOf(settings.getInt("network_standby_original",0)):adb.shell("settings get system tcl_sys_network_standby_enabled");if(!original.matches("0|1|null"))throw new java.io.IOException("Estado de espera por rede não reconhecido");if(!settings.edit().putString("network_standby_original_value",original).commit())throw new java.io.IOException("Não foi possível salvar a espera anterior");}
+      try{
+        adb.shell("settings put system tcl_sys_network_standby_enabled 1");verifyNetworkStandby(adb,"1");
+        if(adb.isClosed())throw new java.io.IOException("Preparação cancelada");PowerCompatibility.setEnabled(c,true);
+      }catch(Exception failure){
+        if(!adb.isClosed())try{restoreNetworkStandby(adb,settings.getString("network_standby_original_value",""));}catch(Exception rollback){failure.addSuppressed(rollback);}
+        throw failure;
+      }
     }else{
-      if(settings.contains("network_standby_original_value")){String original=settings.getString("network_standby_original_value","");if(!original.matches("0|1|null"))throw new java.io.IOException("Não foi possível recuperar o estado anterior da rede");adb.shell(original.equals("null")?"settings delete system tcl_sys_network_standby_enabled":"settings put system tcl_sys_network_standby_enabled "+original);}
-      if(PowerCompatibility.enabled(c))PowerCompatibility.setEnabled(c,false);
+      if(settings.contains("network_standby_original_value")){String original=settings.getString("network_standby_original_value","");if(!original.matches("0|1|null"))throw new java.io.IOException("Não foi possível recuperar o estado anterior da rede");restoreNetworkStandby(adb,original);}
+      if(PowerCompatibility.enabled(c)||settings.contains("standby_original"))PowerCompatibility.setEnabled(c,false);
       settings.edit().remove("network_standby_original_value").remove("network_standby_original").commit();
     }
     if(adb.isClosed())throw new java.io.IOException("Preparação cancelada");

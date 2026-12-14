@@ -24,22 +24,23 @@ public class SetupActivity extends Activity {
   int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
   TextView text(String value,int size,int color){TextView t=new TextView(this);t.setText(value);t.setTextSize(size);t.setTextColor(color);t.setPadding(0,dp(6),0,dp(8));return t;}
   LinearLayout column(){LinearLayout l=new LinearLayout(this);l.setOrientation(1);return l;}
-  Button button(String label,Runnable action){Button b=new Button(this);b.setText(label);b.setAllCaps(false);b.setTextSize(16);b.setTextColor(Color.WHITE);StateListDrawable bg=new StateListDrawable();bg.addState(new int[]{android.R.attr.state_focused},new ColorDrawable(Color.rgb(58,106,138)));bg.addState(new int[]{android.R.attr.state_pressed},new ColorDrawable(Color.rgb(58,106,138)));bg.addState(new int[]{},new ColorDrawable(Color.rgb(40,54,70)));b.setBackground(bg);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(48));p.topMargin=dp(10);body.addView(b,p);b.setOnClickListener(v->action.run());return b;}
-  @Override public void onCreate(Bundle saved){super.onCreate(saved);getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);getExternalFilesDir(null);step=saved==null?(!getSharedPreferences("bridge",0).getBoolean("setup_complete",false)&&getSharedPreferences("bridge",0).getInt("setup_permissions_version",0)==1&&TvPreparation.hasProfile(this)?2:0):saved.getInt("step",0);showStep(step);}
+  Button button(String label,Runnable action){Button b=new Button(this);b.setText(label);Aurora.style(b,false);
+    LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=dp(8);body.addView(b,p);b.setOnClickListener(v->action.run());return b;}
+  @Override public void onCreate(Bundle saved){super.onCreate(saved);getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);getExternalFilesDir(null);step=saved==null?(!getSharedPreferences("bridge",0).getBoolean("setup_complete",false)&&getSharedPreferences("bridge",0).getInt("setup_permissions_version",0)==1&&TvPreparation.hasProfile(this)?2:0):saved.getInt("step",0);showStep(saved==null&&getIntent().getBooleanExtra("open_energy",false)?1:step);}
   void showStep(int next){step=next;pageEpoch++;
-    LinearLayout root=new LinearLayout(this);root.setPadding(dp(40),dp(28),dp(40),dp(24));root.setBackgroundColor(Color.rgb(18,22,28));
+    LinearLayout root=new LinearLayout(this);root.setPadding(dp(40),dp(28),dp(40),dp(24));root.setBackgroundResource(R.drawable.aurora_background);
     steps=column();steps.setPadding(0,0,dp(30),0);root.addView(steps,new LinearLayout.LayoutParams(0,-1,.29f));
-    TextView brand=text("Alexa na TV",24,Color.WHITE);brand.setTypeface(null,Typeface.BOLD);steps.addView(brand);steps.addView(text("Configuração guiada",13,Color.LTGRAY));
+    TextView brand=Aurora.title(this,"Central Alexa",24);brand.setTypeface(null,Typeface.BOLD);steps.addView(brand);steps.addView(text("Configuração guiada",13,Color.LTGRAY));
     String[] labels={"1  Começar","2  Preparar a TV","3  Vincular Alexa","4  Tudo pronto"};for(int i=0;i<labels.length;i++){TextView item=text(labels[i],16,i==step?Color.rgb(150,218,246):Color.rgb(130,142,158));item.setPadding(0,dp(15),0,dp(15));steps.addView(item);}
     ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);root.addView(scroll,new LinearLayout.LayoutParams(0,-1,.71f));body=column();body.setPadding(dp(24),0,dp(6),dp(8));scroll.addView(body);setContentView(root);
     if(step==0)welcome();if(step==1)prepare();if(step==2)link();if(step==3)done();
-    if(primary!=null)primary.requestFocus();
+    if(primary!=null){Aurora.style(primary,true);if(!primary.requestFocus())body.requestFocus();}
   }
-  void title(String value,String detail){TextView t=text(value,27,Color.WHITE);t.setTypeface(null,Typeface.BOLD);body.addView(t);body.addView(text(detail,15,Color.rgb(185,198,214)));}
+  void title(String value,String detail){TextView t=Aurora.title(this,value,31);t.setTypeface(null,Typeface.BOLD);body.addView(t);body.addView(text(detail,15,Color.rgb(185,198,214)));}
   void welcome(){title("Sua TV, conectada à Alexa","Vamos preparar esta TV e vincular sua conta. Use o controle remoto; o celular será necessário para concluir a etapa da Alexa.");
     progress=text("Verificando os componentes TCL…",15,Color.LTGRAY);body.addView(progress);
     primary=button("Verificando…",()->showStep(1));primary.setEnabled(false);
-    final int page=pageEpoch;worker.execute(()->{JSONObject components=TvPreparation.components(this);boolean nativeOk=components.optBoolean("ready");ui.post(()->{if(destroyed||step!=0||page!=pageEpoch)return;progress.setText(components.optString("message"));boolean prepared=getSharedPreferences("bridge",0).getInt("setup_permissions_version",0)==1&&TvPreparation.hasProfile(this);primary.setText(nativeOk?(prepared?"Continuar configuração":"Começar configuração"):"Verificar novamente");primary.setEnabled(true);primary.setOnClickListener(v->{if(nativeOk)showStep(prepared?2:1);else showStep(0);});if(components.optBoolean("can_install_smartalexa"))button("Instalar SmartAlexa",()->{if(installer!=null)installer.close();installer=new SmartAlexaInstaller(this);installer.begin();});});});
+    final int page=pageEpoch;worker.execute(()->{JSONObject components=TvPreparation.components(this);boolean nativeOk=components.optBoolean("ready");ui.post(()->{if(destroyed||step!=0||page!=pageEpoch)return;progress.setText(components.optString("message"));boolean prepared=getSharedPreferences("bridge",0).getInt("setup_permissions_version",0)==1&&TvPreparation.hasProfile(this);primary.setText(nativeOk?(prepared?"Continuar configuração":"Começar configuração"):"Verificar novamente");primary.setEnabled(true);if(!body.hasFocus())primary.requestFocus();primary.setOnClickListener(v->{if(nativeOk)showStep(prepared?2:1);else showStep(0);});if(components.optBoolean("can_install_smartalexa"))button("Instalar SmartAlexa",()->{if(installer!=null)installer.close();installer=new SmartAlexaInstaller(this);installer.begin();});});});
     button("Sair por enquanto",()->finish());
   }
   void prepare(){title("Prepare esta TV","A autorização do Android permite configurar o início automático, as notificações e o funcionamento em segundo plano. A conexão de configuração é encerrada ao terminar.");
@@ -47,7 +48,7 @@ public class SetupActivity extends Activity {
     button("Abrir configurações da TV",()->openDeveloperSettings());
     button("Como habilitar as opções de desenvolvedor",()->new AlertDialog.Builder(this).setTitle("Preparar a TV pelo controle").setMessage("Em Configurações → Sistema → Sobre, selecione a versão/compilação do Android TV sete vezes. Volte a Sistema, abra Opções do desenvolvedor e ative Depuração USB/por rede, conforme o menu da TCL. Volte ao app. Nenhum comando ou computador é necessário.\n\nSe esta TV não oferecer ADB pela rede na porta 5555, a preparação local não estará disponível neste firmware.").setPositiveButton("Entendi",null).show());
     standby=new CheckBox(this);standby.setText("Permitir ligar a TV por Alexa em espera");standby.setTextColor(Color.WHITE);standby.setTextSize(16);standby.setChecked(PowerCompatibility.enabled(this));body.addView(standby);
-    body.addView(text("Essa opção usa uma permissão de configurações protegidas para manter a conexão com a tela apagada. Pode aumentar o consumo em espera; você poderá restaurar a configuração depois.",13,Color.rgb(180,192,208)));
+    body.addView(text("Essa opção pode aumentar o consumo em espera. Você poderá restaurar a configuração anterior depois.",15,Aurora.MUTED));
     progress=text("",15,Color.rgb(150,218,246));progress.setVisibility(View.GONE);body.addView(progress);
     primary=button("Autorizar e preparar",()->runPreparation());button("Voltar",()->{if(busy)cancelPreparation();else showStep(0);});
   }
@@ -59,7 +60,7 @@ public class SetupActivity extends Activity {
   }
   void cancelPreparation(){preparationEpoch++;LocalAdb active=session;if(active!=null)active.close();busy=false;primary.setEnabled(true);standby.setEnabled(true);progress.setText("Preparação interrompida. Etapas já autorizadas podem ter sido aplicadas. Seu vínculo está preservado.");}
   void link(){title("Vincule sua conta Alexa","No celular, abra o aplicativo Alexa, encontre a skill TCL Assistant e siga o fluxo de vínculo indicado por ela. Informe o código desta TV quando solicitado.");
-    code=text("",32,Color.WHITE);code.setTypeface(null,Typeface.BOLD);body.addView(code);status=text("",15,Color.LTGRAY);body.addView(status);
+    code=text("",48,Aurora.INK);code.setLetterSpacing(.12f);code.setTypeface(null,Typeface.BOLD);body.addView(code);status=text("",15,Color.LTGRAY);body.addView(status);
     primary=button("Gerar meu código",()->generateCode());button("Revisar preparação",()->showStep(1));
     if(!state().optBoolean("linked"))try{JSONObject prior=new JSONObject(new String(java.nio.file.Files.readAllBytes(new File(getFilesDir(),"link-code.json").toPath()),StandardCharsets.UTF_8));if(prior.optLong("expires_at")>System.currentTimeMillis()/1000)startControl("RESUME_LINK");}catch(Exception ignored){}
     refreshLink();
@@ -71,7 +72,7 @@ public class SetupActivity extends Activity {
     if(s.optBoolean("linked")){requestingCode=false;code.setText("Conta vinculada");long age=System.currentTimeMillis()-s.optLong("updated_at");boolean ready=age>=0&&age<5000&&s.optBoolean("service_running")&&s.optBoolean("enabled")&&s.optBoolean("connected")&&s.optBoolean("executor")&&s.optBoolean("persisted");status.setText(ready?"Conexão e controles confirmados. Você já pode usar seu Echo.":"Seu vínculo está salvo. Preparando a conexão e os controles TCL…");primary.setEnabled(true);primary.setText(ready?"Concluir configuração":"Ativar controle");primary.setOnClickListener(v->{if(ready){getSharedPreferences("bridge",0).edit().putBoolean("setup_complete",true).commit();showStep(3);}else startControl("START");});return;}
     try{File f=new File(getFilesDir(),"link-code.json");if(f.exists()){
       JSONObject c=new JSONObject(new String(java.nio.file.Files.readAllBytes(f.toPath()),StandardCharsets.UTF_8));long seconds=c.getLong("expires_at")-System.currentTimeMillis()/1000;
-      if(seconds>0){requestingCode=false;code.setText(c.getString("code"));status.setText("Informe este código no vínculo da TCL Assistant. Válido por "+seconds+" segundos. A confirmação aparecerá aqui automaticamente.");primary.setText("Aguardando vínculo…");primary.setEnabled(false);return;}
+      if(seconds>0){requestingCode=false;code.setText(c.getString("code"));status.setText("Informe este código no vínculo da TCL Assistant. Válido por "+seconds+" segundos. A confirmação aparecerá aqui automaticamente.");primary.setText("Aguardando vínculo…");if(primary.hasFocus()){View next=primary.focusSearch(View.FOCUS_DOWN);if(next!=null)next.requestFocus();}primary.setEnabled(false);return;}
       if(!requestingCode){code.setText("Código expirado");status.setText("Gere outro código para continuar.");}
     }}catch(Exception ignored){}
     if(!requestingCode&&code.getText().length()>0&&!"Código expirado".contentEquals(code.getText())){code.setText("Código expirado");status.setText("Gere outro código para continuar.");}
