@@ -14,8 +14,9 @@ final class PowerCompatibility {
  static boolean enabled(Context c){return c.getSharedPreferences("bridge",0).getBoolean("standby_compatibility",false);}
  private static final String KEY="low_power_standby_enabled";
  private static void writeAndCheck(Context c,String value){
-  if(!Settings.Global.putString(c.getContentResolver(),KEY,value)
-     ||!java.util.Objects.equals(Settings.Global.getString(c.getContentResolver(),KEY),value))
+  boolean written=value==null?Settings.Global.putString(c.getContentResolver(),KEY,null)
+    :Settings.Global.putInt(c.getContentResolver(),KEY,Integer.parseInt(value));
+  if(!written||!java.util.Objects.equals(Settings.Global.getString(c.getContentResolver(),KEY),value))
     throw new IllegalStateException("A TV não confirmou a política de espera");
  }
  static synchronized void setEnabled(Context c,boolean enabled)throws Exception{
@@ -53,6 +54,6 @@ final class PowerCompatibility {
   });
  }
  static synchronized void apply(Context c){if(hasLowPowerStandby()&&enabled(c)&&((PowerManager)c.getSystemService(Context.POWER_SERVICE)).isLowPowerStandbyEnabled()){
-  if(Settings.Global.getInt(c.getContentResolver(),KEY,-1)!=0)writeAndCheck(c,"0");
+  if(!Settings.Global.putInt(c.getContentResolver(),KEY,0))throw new IllegalStateException("Configuração de energia recusada");
  }}
 }
