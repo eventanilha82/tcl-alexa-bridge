@@ -6,7 +6,7 @@ Use Alexa on a Brazilian TCL C6K with setup using the TV remote. The bridge mana
 
 **Version 0.4.1 · No root or firmware flashing · Community project, without Works with Alexa certification.** The app interface is currently in Portuguese.
 
-> **For testing:** [0.5.0-rc.1 · Central Alexa](docs/en/qa-v0.5.0-rc.1.md) adds the Aurora interface and guided diagnostics. 0.4.1 remains the recommended stable release.
+> **For testing:** [0.5.0 · Central Alexa](docs/en/qa-v0.5.0.md) adds the Aurora interface and guided diagnostics. 0.4.1 remains the recommended stable release.
 
 **0.4.1** fixes private core members and DEX string ordering in the runtime copy. See the [compatibility matrix](docs/en/compatibility-v0.4.1.md) and [QA](docs/en/qa-v0.4.1.md). The **10.60.03** sample passed 60 isolated checks on the C6K/G15. The maintainer reported community confirmation that the setup works and closed the case. The [initial public report](https://www.reddit.com/r/AutomacaoResidencial/comments/1xetpjw/alexa_na_tcl_c6k_brasileira_ponte_gratuita_com/) documents linking after reverting to **10.58.16**; it does not verify fresh linking or list which commands passed with **10.60.03** active.
 

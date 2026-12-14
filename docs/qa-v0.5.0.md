@@ -1,6 +1,6 @@
-# TCL Alexa Bridge 0.5.0-rc.1 — Central Alexa
+# TCL Alexa Bridge 0.5.0 — Central Alexa
 
-Candidata para testes, sem promoção a estável. A recomendação para quem depende da instalação funcionando continua sendo a 0.4.1. O pacote tem versionCode 12; a volta ao APK de código 11 normalmente não é uma atualização direta. Não desinstale para forçar o downgrade, pois isso apaga dados da ponte.
+Candidata para testes, sem promoção a estável. A recomendação para quem depende da instalação funcionando continua sendo a 0.4.1. O pacote tem versionCode 13; a volta ao APK de código 11 normalmente não é uma atualização direta. Não desinstale para forçar o downgrade, pois isso apaga dados da ponte.
 
 | Iniciativa | Entregue nesta candidata | Ainda precisa ser comprovado |
 |---|---|---|
@@ -23,4 +23,4 @@ Build e verificação de assinatura, certificado igual ao da 0.4.1, manifesto co
 4. Espera: 1 min, 30 min e uma noite em Wi‑Fi e Ethernet; testar restauração. Anotar se o comando veio do Echo ou se foi preciso usar o controle.
 5. P635/Android 11: repetir instalação, vínculo e comandos básicos antes de testar despertar. Usar a mesma sequência com outros modelos TCL Google TV que tenham os componentes necessários.
 
-Leia o [roadmap](roadmap-v0.5.md). Para reportar, inclua modelo, firmware, Android, Core/SmartAlexa e ações que executou. Não anexe credenciais ou dados privados.
+Consulte também a [matriz dos pedidos da comunidade](coverage-v0.5.0.md) e o [roadmap](roadmap-v0.5.md). Para reportar, inclua modelo, firmware, Android, Core/SmartAlexa e ações que executou. Não anexe credenciais ou dados privados.
