@@ -12,10 +12,25 @@ A Central Alexa ganha a interface Aurora, um novo ícone para o Google TV e diag
 
 Em uma **C6K/G15 BR, Android 14, TCSCore 10.65.12 e SmartAlexa 6.13.25**, a ponte preservou o vínculo ao atualizar por cima, voltou sozinha após reiniciar e reaplicou a política de espera. Desligou pelo Echo e acordou depois de **93 segundos**, sem abrir a ponte. O teste físico usou o build funcional anterior à localização e à troca de ícone e banner. Instalei o APK final localizado na mesma C6K. A interface apareceu em português, o vínculo foi preservado e a ponte voltou a conectar após a atualização. O ciclo de voz pelo Echo no APK final continua pendente.
 
-Ainda faltam revalidar **volume nesta versão**, espera prolongada, primeira instalação e outros modelos, incluindo a **P635**. O APK usa a assinatura da 0.4.1; não desinstale a ponte para tentar voltar de versão, pois isso remove o vínculo salvo. Consulte o [QA da 0.5.2](qa-v0.5.2.md).
+Ainda faltam revalidar **volume nesta versão**, espera prolongada, primeira instalação e outros modelos, incluindo a **P635**. O APK usa a assinatura da 0.4.1; não desinstale a ponte para tentar voltar de versão, pois isso remove o vínculo salvo. Consulte o [QA da 0.5.2](https://github.com/eventanilha82/tcl-alexa-bridge/blob/main/docs/qa-v0.5.2.md).
 
 ## English
 
-Alexa Hub adds the Aurora TV interface, a new Google TV launcher icon and banner, and on-TV diagnostics. The UI, launcher name and banner follow the TV language automatically. The app is called **Central Alexa** in Brazilian Portuguese and **Alexa Hub** in English, which is the fallback. It also fixes a 0.5.1 regression in which low-power standby could return after reboot and prevent Alexa wake. On an already linked Brazilian TCL C6K/G15 with Android 14, TCSCore 10.65.12 and SmartAlexa 6.13.25, the functional build preserved the link during the update, recovered after reboot without opening the app, and woke via Echo after 93 seconds in standby. The physical test used the functional build before localization and the artwork update. I installed the final localized APK on the same C6K and verified the Portuguese dashboard, preserved account link and automatic service recovery after the update. The final APK is still pending an Echo command cycle. Android 11 is the installation floor; the P635, overnight standby and fresh linking have not been validated.
+TCL Alexa Bridge 0.5.2 fixes a regression introduced in 0.5.1. After a reboot, TCL could restore Low Power Standby and prevent the Echo from waking the TV. The bridge reapplies the standby setting when the owner has enabled network wake.
+
+- **TV interface** — Aurora dashboard and setup wizard, remote-friendly navigation, and a new launcher icon and banner.
+- **Automatic language selection** — The interface, launcher name and banner follow the Google TV system language. The app appears as **Central Alexa** in Brazilian Portuguese and **Alexa Hub** in English. English is the fallback.
+- **Guided diagnostics** — See whether the command reached the bridge, whether SmartAlexa responded and whether the TV action was confirmed. The local volume test is back, and the support summary includes the latest test result.
+- **Standby recovery** — The bridge restores the previous setting after a failed attempt, shows whether the saved setting took effect and flags observations interrupted by a service restart.
+- **Compatibility** — The APK installs on Android 11 or later. The setup wizard skips TCL autostart options only when the firmware explicitly reports them as unknown. Compatible TTVSCore and SmartAlexa are required. The guided checks cover HDMI, apps, playback and a favorite TV channel using the controls already exposed by the Alexa skill.
+
+### What I tested on the TV
+
+- **Test device** — Brazilian TCL C6K/G15 running Android 14, TCSCore 10.65.12 and SmartAlexa 6.13.25.
+- **Functional build before localization** — An in-place update preserved the Alexa link. After reboot, the bridge recovered automatically and reapplied the standby policy. The Echo turned the TV off and woke it **93 seconds later** with the bridge screen closed.
+- **Final localized APK** — I installed it on the same C6K and verified the Portuguese dashboard, preserved account link and automatic reconnection after the update.
+- **Still to test** — A fresh Echo command cycle with the final APK, overnight standby, first-time linking and other models including the P635.
+
+The APK uses the same signing certificate as 0.4.1. Install it over your existing bridge and keep its app data to preserve the Alexa link. See the [English QA report](https://github.com/eventanilha82/tcl-alexa-bridge/blob/main/docs/en/qa-v0.5.2.md).
 
 [Setup em português](https://github.com/eventanilha82/tcl-alexa-bridge/blob/main/docs/setup.md) · [English setup](https://github.com/eventanilha82/tcl-alexa-bridge/blob/main/docs/en/setup.md)
