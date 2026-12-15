@@ -1,1 +1,274 @@
-<resources><string name="app_name">Alexa na TV</string></resources>
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="app_name" formatted="false">"Alexa Hub"</string>
+  <string name="command_volume" formatted="false">"Volume"</string>
+  <string name="ui_c87045c75741" formatted="false">" (local test)"</string>
+  <string name="ui_88ef43f1b25a" formatted="false">" (voice test)"</string>
+  <string name="ui_76296c318875" formatted="false">" on the TV"</string>
+  <string name="ui_732fa7dd9824" formatted="false">" seconds. Confirmation will appear here automatically."</string>
+  <string name="ui_bebe5becf894" formatted="false">".” Use the TV name shown in the Alexa app."</string>
+  <string name="ui_97efd8e7c592" formatted="false">"1  Start"</string>
+  <string name="ui_8912d91c70a1" formatted="false">"1. Open developer options and turn on network debugging.\n2. Return here and select Authorize and prepare.\n3. When Android asks, select Allow."</string>
+  <string name="ui_bbaf6046490e" formatted="false">"2  Prepare the TV"</string>
+  <string name="ui_67f098d2b280" formatted="false">"3  Link Alexa"</string>
+  <string name="ui_b7e4e3bf286d" formatted="false">"4  All set"</string>
+  <string name="ui_ac7a89b1a4b0" formatted="false">"; continuing without this optional setting."</string>
+  <string name="ui_19eef8622ebb" formatted="false">"Alexa turned the TV on"</string>
+  <string name="ui_d76006f20002" formatted="false">"Alexa may stop waking the TV from standby. Your link will be kept. Confirm the Android prompt if needed."</string>
+  <string name="ui_ae7617fb82f7" formatted="false">"TCL has not responded yet. Check your TV connection and try again."</string>
+  <string name="ui_b23df2bec733" formatted="false">"TCL couldn\'t generate the code. Try again."</string>
+  <string name="ui_de7f28199504" formatted="false">"TCL did not return a code. Check the network and try again."</string>
+  <string name="ui_4bd5d9600011" formatted="false">"The TV did not confirm the standby policy"</string>
+  <string name="ui_46f9c4844825" formatted="false">"The TV did not confirm network standby"</string>
+  <string name="ui_64ea6fe126e0" formatted="false">"The TV rejected a setup step"</string>
+  <string name="ui_3d41e36ea5da" formatted="false">"The TV restarted during or after the test. Start a new measurement."</string>
+  <string name="ui_6d0bf08902a1" formatted="false">"The installed SmartAlexa signature was not recognized. Check the app’s source before continuing."</string>
+  <string name="ui_4955afd0e08a" formatted="false">"The Android authorization allows us to configure autostart, notifications and background operation. The setup connection closes when preparation ends."</string>
+  <string name="ui_c5522b345140" formatted="false">"Authorization did not complete. Try again and approve the Android prompt."</string>
+  <string name="ui_382e847c43e8" formatted="false">"The setup connection is closed and the temporary private key was discarded. You can turn off debugging in TV settings."</string>
+  <string name="ui_8badc040d48b" formatted="false">"Not started"</string>
+  <string name="ui_9d4bb964ef61" formatted="false">"The bridge is not ready. The test will record any command that arrives."</string>
+  <string name="ui_0f0e350233dd" formatted="false">"Restoration could not be confirmed. Check network debugging and try again."</string>
+  <string name="ui_e72aa4511354" formatted="false">"Open Install unknown apps in TV settings"</string>
+  <string name="ui_136673f51d43" formatted="false">"Open Settings with your remote"</string>
+  <string name="ui_fdc1289e5912" formatted="false">"Launch an app"</string>
+  <string name="ui_66a755acd213" formatted="false">"Open permission settings"</string>
+  <string name="ui_3e27ce3f561f" formatted="false">"Open TV settings"</string>
+  <string name="ui_056de9577df7" formatted="false">"Accepted"</string>
+  <string name="ui_cd854ab92c03" formatted="false">"Add another TV"</string>
+  <string name="ui_2bd04e4862bd" formatted="false">"Add another TV to the account"</string>
+  <string name="ui_98b02f104d7b" formatted="false">"Not now"</string>
+  <string name="ui_3aa040dc0217" formatted="false">"Waiting"</string>
+  <string name="ui_8e1c97fd6b7f" formatted="false">"Waiting for Android to confirm"</string>
+  <string name="ui_44878477dedb" formatted="false">"Waiting for linking…"</string>
+  <string name="ui_7c87bea22215" formatted="false">"Please wait"</string>
+  <string name="ui_0a92d9050511" formatted="false">"Wait for the session to refresh."</string>
+  <string name="ui_d7b3062d59c8" formatted="false">"Not yet verified"</string>
+  <string name="ui_8504baef7864" formatted="false">"Previous setting saved. Check the effective policy on this screen."</string>
+  <string name="ui_b2d3a519b79f" formatted="false">"Alexa Hub"</string>
+  <string name="ui_5f7f55aac116" formatted="false">"Alexa is ready on this TV"</string>
+  <string name="ui_64049d196507" formatted="false">"Alexa is disconnected"</string>
+  <string name="ui_518610ccee36" formatted="false">"Unrecognized SmartAlexa signature"</string>
+  <string name="ui_f21c4ff2bbb3" formatted="false">"On"</string>
+  <string name="ui_be2cbbfb0284" formatted="false">"On"</string>
+  <string name="ui_bf9b36ee63be" formatted="false">"Enable controls"</string>
+  <string name="ui_4a8e696f8518" formatted="false">"Enable network debugging in TV settings and try again."</string>
+  <string name="ui_a29b493a23e1" formatted="false">"Start the bridge before measuring standby."</string>
+  <string name="ui_2278f28b7ec3" formatted="false">"Update TV name and details"</string>
+  <string name="ui_2abf7fef056f" formatted="false">"Update SmartAlexa to the version validated by this project."</string>
+  <string name="ui_55baa0963203" formatted="false">"Authorize and prepare"</string>
+  <string name="ui_4b199981335c" formatted="false">"Authorization confirmed"</string>
+  <string name="ui_16307ba1b7fc" formatted="false">"Authorization did not complete"</string>
+  <string name="ui_a09bd43818f3" formatted="false">"Authorization was denied. Try again and confirm on the TV."</string>
+  <string name="ui_6eae887a4cd4" formatted="false">"Downloading SmartAlexa… "</string>
+  <string name="ui_99c4dace9950" formatted="false">"Downloading the original TCL APK…"</string>
+  <string name="ui_03d25dc09208" formatted="false">"Favorite channel"</string>
+  <string name="ui_c111e0ab9ddb" formatted="false">"Cancel"</string>
+  <string name="ui_67831ef25d02" formatted="false">"Cancel preparation?"</string>
+  <string name="ui_3048e4830c7f" formatted="false">"Alexa Hub"</string>
+  <string name="ui_41b9e6a8758d" formatted="false">"Alexa Hub "</string>
+  <string name="ui_6cf07f1d077e" formatted="false">"Command received: "</string>
+  <string name="ui_902772334734" formatted="false">"Start listening"</string>
+  <string name="ui_e6f8020a473a" formatted="false">"Start setup"</string>
+  <string name="ui_165209b07502" formatted="false">"How to enable developer options"</string>
+  <string name="ui_3e3da864b797" formatted="false">"Finish setup"</string>
+  <string name="ui_710361fe9ac6" formatted="false">"Connected"</string>
+  <string name="ui_2123085f35c5" formatted="false">"Connection and controls confirmed. You can now use your Echo."</string>
+  <string name="ui_4f00d0c4cae8" formatted="false">"Connection unavailable"</string>
+  <string name="ui_e489ccc9daff" formatted="false">"Set up Alexa"</string>
+  <string name="ui_e72a36aa66fb" formatted="false">"Power setting rejected"</string>
+  <string name="ui_efc9dca9d490" formatted="false">"Guided setup"</string>
+  <string name="ui_4132aba2c4df" formatted="false">"This setting is unavailable on this TV"</string>
+  <string name="ui_871f24c4cdaf" formatted="false">"Settings"</string>
+  <string name="ui_7a3df4196c52" formatted="false">"Use the remote to set up this TV."</string>
+  <string name="ui_a3ab9c4f127a" formatted="false">"Check the input, app or tuner. Your link was not changed."</string>
+  <string name="ui_9377780a4cb6" formatted="false">"Check the TV name and whether the skill supports this command."</string>
+  <string name="ui_cf7dee8ba3c9" formatted="false">"Confirmed by you"</string>
+  <string name="ui_4d2ebb752633" formatted="false">"Account not linked"</string>
+  <string name="ui_a6ff180ad8c3" formatted="false">"Account linked"</string>
+  <string name="ui_b8cb6f8bec0b" formatted="false">"Continue"</string>
+  <string name="ui_c9e65f2aace2" formatted="false">"Continue setup"</string>
+  <string name="ui_91f63b9b9b0c" formatted="false">"Alexa TV controls"</string>
+  <string name="ui_6575b6491e9a" formatted="false">"Controls paused"</string>
+  <string name="ui_02092b82e965" formatted="false">"Manage controls, linking and power for this TV."</string>
+  <string name="ui_4a59e57d9d11" formatted="false">"Copy summary"</string>
+  <string name="ui_c0e237dfa023" formatted="false">"Six-digit code"</string>
+  <string name="ui_ffe7ddc96090" formatted="false">"Code expired"</string>
+  <string name="ui_c15a4a391469" formatted="false">"Code expired. Generate a new one to link."</string>
+  <string name="ui_2d9c4435cd31" formatted="false">"Code expired. Generate a new one to continue."</string>
+  <string name="ui_b062fbd950ab" formatted="false">"Off"</string>
+  <string name="ui_64e09ecf5ef7" formatted="false">"Turn off the TV and try waking it with Alexa after the chosen interval."</string>
+  <string name="ui_a31b8405a370" formatted="false">"You confirmed that Alexa woke the TV."</string>
+  <string name="ui_7ef3af23ff93" formatted="false">"Network wake"</string>
+  <string name="ui_cfb7f1465947" formatted="false">"Unlink"</string>
+  <string name="ui_cec6b31ddd00" formatted="false">"Unlink Alexa account"</string>
+  <string name="ui_c68041e02b21" formatted="false">"Unlink this TV?"</string>
+  <string name="ui_051e59ea4d99" formatted="false">"Local diagnostics"</string>
+  <string name="ui_b6f96c88ac6a" formatted="false">"Say to your Echo: “Alexa, "</string>
+  <string name="ui_7035ee5e39f1" formatted="false">"Download canceled"</string>
+  <string name="ui_6284c8576cf2" formatted="false">"Download unavailable. Try again later."</string>
+  <string name="ui_16f5079cf869" formatted="false">"In Settings → System → About, select the Android TV build seven times. Go back to System, open Developer options, and turn on USB or network debugging, depending on the TCL menu. Then return to the app. No computer or commands are needed.\n\nLocal setup requires your firmware to offer ADB over the network on port 5555."</string>
+  <string name="ui_7294188fdf86" formatted="false">"OK"</string>
+  <string name="ui_f309a5099994" formatted="false">"HDMI input"</string>
+  <string name="ui_b7ea9eaafbd8" formatted="false">"Choose 1 minute, 30 minutes or overnight. This test observes the screen without turning the TV on or off."</string>
+  <string name="ui_1c3878a02264" formatted="false">"Network standby: "</string>
+  <string name="ui_c856966a06b0" formatted="false">"This enables network standby and may increase power use. On Android 13 or newer, it also gives the bridge permission to change protected settings for the system standby policy. You can restore the previous settings."</string>
+  <string name="ui_492d8588f2a5" formatted="false">"Previous network standby setting is unavailable"</string>
+  <string name="ui_457376581e9f" formatted="false">"Unrecognized network standby state"</string>
+  <string name="ui_c9b5aea1c696" formatted="false">"e.g. 30.1"</string>
+  <string name="ui_57ff3ffbec60" formatted="false">"Local controls are unavailable. Check the components or reconnect the bridge."</string>
+  <string name="ui_445a044739d6" formatted="false">"Try these on your Echo:\n\n“Alexa, turn up the TV volume”\n“Alexa, turn off the TV”"</string>
+  <string name="ui_b1a259098056" formatted="false">"Install the original TCL SmartAlexa app."</string>
+  <string name="ui_7b2006fd7af8" formatted="false">"Close"</string>
+  <string name="ui_e58136ce4571" formatted="false">"Generating code…"</string>
+  <string name="ui_d7bd0c64e47e" formatted="false">"Requesting your code from TCL…"</string>
+  <string name="ui_9d778555faac" formatted="false">"Generate my code"</string>
+  <string name="ui_34b4b72c06df" formatted="false">"Generate a new code to continue."</string>
+  <string name="ui_c2c827bddd13" formatted="false">"Identifying this TV…"</string>
+  <string name="ui_84506d8e2c6f" formatted="false">"Enter this code in TCL Assistant. It expires in "</string>
+  <string name="ui_98e617aaabd2" formatted="false">"Enter six digits"</string>
+  <string name="ui_96c8a3741b1f" formatted="false">"Enter a number such as 30 or 30.1"</string>
+  <string name="ui_aa0f215fbf25" formatted="false">"Start controls"</string>
+  <string name="ui_c0ec7f7628d2" formatted="false">"Start measurement"</string>
+  <string name="ui_c46798af958b" formatted="false">"The installer is unavailable on this TV"</string>
+  <string name="ui_e6eda673b875" formatted="false">"Install SmartAlexa"</string>
+  <string name="ui_c6ec85ae4dc8" formatted="false">"Installation did not complete"</string>
+  <string name="ui_ac2e83e8bd59" formatted="false">"Setup response integrity check failed"</string>
+  <string name="ui_b57acb05718e" formatted="false">"Observed interval: "</string>
+  <string name="ui_d94fdca7dfba" formatted="false">"Autostart: "</string>
+  <string name="ui_c48fb7d2eeb7" formatted="false">"Go to dashboard"</string>
+  <string name="ui_765fbe39a2a7" formatted="false">"Clear"</string>
+  <string name="ui_c564640c70bd" formatted="false">"Clear measurement"</string>
+  <string name="ui_8f453e63fe4d" formatted="false">"More options"</string>
+  <string name="ui_934ebdd65937" formatted="false">"Mute"</string>
+  <string name="ui_8a50156f71f9" formatted="false">"Select Allow in the Android prompt. The key will be discarded when setup ends."</string>
+  <string name="ui_9ab0daf27650" formatted="false">"On the next screen, allow Alexa Hub to install apps. Come back to continue. The original TCL APK will be verified before the Android installer opens."</string>
+  <string name="ui_92daae7f3403" formatted="false">"No previous settings were saved by the bridge"</string>
+  <string name="ui_7e958c65c1c7" formatted="false">"No completed tests."</string>
+  <string name="ui_392b3095fed2" formatted="false">"No standby test recorded."</string>
+  <string name="ui_083df405fec0" formatted="false">"On your phone, open the Alexa app, find the TCL Assistant skill and follow its linking instructions. Enter this TV’s code when asked."</string>
+  <string name="ui_6fb5c9cdc78d" formatted="false">"Not confirmed"</string>
+  <string name="ui_2dc09dd36e23" formatted="false">"Not detected"</string>
+  <string name="ui_9852ba37af38" formatted="false">"Couldn\'t confirm power settings recovery"</string>
+  <string name="ui_683217511759" formatted="false">"Couldn\'t confirm restoration. Try Restore previous settings."</string>
+  <string name="ui_65843ff599f0" formatted="false">"Couldn\'t identify this TV’s current Android boot session."</string>
+  <string name="ui_2bea4c3beab1" formatted="false">"Couldn\'t start the TCL controls."</string>
+  <string name="ui_2e98fd423122" formatted="false">"Couldn\'t prepare the TV. Try again."</string>
+  <string name="ui_c584153029e4" formatted="false">"Couldn\'t prepare the download"</string>
+  <string name="ui_b5c519d2130f" formatted="false">"Couldn\'t prepare linking. Review the TV setup and try again."</string>
+  <string name="ui_2f5f752f03d1" formatted="false">"Couldn\'t save the previous settings"</string>
+  <string name="ui_91033073e442" formatted="false">"Couldn\'t save the previous standby setting"</string>
+  <string name="ui_5f832cce8e87" formatted="false">"Couldn\'t save the restored settings"</string>
+  <string name="ui_7c3b875d37fd" formatted="false">"Couldn\'t save the power settings"</string>
+  <string name="ui_3955596dd72d" formatted="false">"Couldn\'t save the link state."</string>
+  <string name="ui_a40dea546c63" formatted="false">"Couldn\'t save the verified installer"</string>
+  <string name="ui_14c9036b0491" formatted="false">"Couldn\'t verify SmartAlexa"</string>
+  <string name="ui_649c19dc59ec" formatted="false">"Couldn\'t verify the TV components. Try again."</string>
+  <string name="ui_9af42cf5cb35" formatted="false">"Not observed"</string>
+  <string name="ui_ba1d56376731" formatted="false">"Not observed in this attempt"</string>
+  <string name="ui_c5d14862dbff" formatted="false">"You reported no change"</string>
+  <string name="ui_5c7be3c65c66" formatted="false">"The download did not pass verification"</string>
+  <string name="ui_03eb042462dd" formatted="false">"The TV responded"</string>
+  <string name="ui_9a9e6f11736a" formatted="false">"The TV did not respond"</string>
+  <string name="ui_a48636d134b9" formatted="false">"This firmware does not offer "</string>
+  <string name="ui_5dd945ce5baf" formatted="false">"TTVSCore is not installed on this firmware."</string>
+  <string name="ui_b9d820cbfde0" formatted="false">"The TCL core was found but did not pass the firmware compatibility check."</string>
+  <string name="ui_d56a6a823973" formatted="false">"The TCL core couldn\'t start linking on this TV."</string>
+  <string name="ui_55b97024d671" formatted="false">"The TCL core could not start with this setup."</string>
+  <string name="ui_f85cb2c10862" formatted="false">"What would you like to test?"</string>
+  <string name="ui_11b95d3dff08" formatted="false">"TCL registration did not complete. Check the network and try again."</string>
+  <string name="ui_207710fe6e7a" formatted="false">"Monitoring was interrupted. Start a new measurement."</string>
+  <string name="ui_bb6c341dbbf2" formatted="false">"Your link is saved on this TV. The bridge starts automatically and keeps controls available without opening this screen."</string>
+  <string name="ui_5ffaab77ce9b" formatted="false">"Unrecognized download source"</string>
+  <string name="ui_7f8dc73f3860" formatted="false">"Wake source has not been confirmed."</string>
+  <string name="ui_9019d1408080" formatted="false">"Invalid setup packet"</string>
+  <string name="ui_323b01dce186" formatted="false">"Incompatible installation package"</string>
+  <string name="ui_81f2347e2458" formatted="false">"Pause controls"</string>
+  <string name="ui_2ac0c86ffed5" formatted="false">"Power settings were not authorized"</string>
+  <string name="ui_6490eaa6c0af" formatted="false">"Display permissions"</string>
+  <string name="ui_3dae43f5ad2c" formatted="false">"Allow SmartAlexa installation"</string>
+  <string name="ui_db2e9b6c86d5" formatted="false">"Allow Alexa to wake the TV"</string>
+  <string name="ui_e6c52adda2a9" formatted="false">"This Android version predates Android 13 Low Power Standby."</string>
+  <string name="ui_51e5b5bb3c0f" formatted="false">"Preparing TV authorization…"</string>
+  <string name="ui_578fe295214a" formatted="false">"Preparing Alexa wake…"</string>
+  <string name="ui_e32d39981094" formatted="false">"Preparing autostart and controls…"</string>
+  <string name="ui_99e0918c604f" formatted="false">"Preparing controls"</string>
+  <string name="ui_26ffce3bb5f8" formatted="false">"Prepare the TV with the remote"</string>
+  <string name="ui_b198b7fbe277" formatted="false">"Preparation canceled"</string>
+  <string name="ui_0c8c2211cf19" formatted="false">"Preparation was interrupted. Steps you approved may already have been applied. Your link is preserved."</string>
+  <string name="ui_7f988e07e99a" formatted="false">"Prepare this TV"</string>
+  <string name="ui_58c3c5d66b77" formatted="false">"Received"</string>
+  <string name="ui_f05a9ff4fdfe" formatted="false">"Restart listening"</string>
+  <string name="ui_64d04acedf37" formatted="false">"Reconnect"</string>
+  <string name="ui_a9c5d87ae424" formatted="false">"Repeat local test"</string>
+  <string name="ui_8455b05f5d87" formatted="false">"Playback"</string>
+  <string name="ui_72e1123c9571" formatted="false">"Incompatible authorization response"</string>
+  <string name="ui_36fb82a49545" formatted="false">"Unexpected setup response"</string>
+  <string name="ui_f4a341a6e6b6" formatted="false">"TV setup response was too large"</string>
+  <string name="ui_17df2ec03f38" formatted="false">"TV setup response did not include an exit status"</string>
+  <string name="ui_4338a2f0e1b0" formatted="false">"Unexpected TV setup response. Try again."</string>
+  <string name="ui_f9cdc1b4a703" formatted="false">"Restore"</string>
+  <string name="ui_861e22feaf6e" formatted="false">"Restore the TV’s power settings?"</string>
+  <string name="ui_93b5f05d4ddd" formatted="false">"Restore previous settings"</string>
+  <string name="ui_34fb0fab14a7" formatted="false">"Android standby restriction: "</string>
+  <string name="ui_734c96ff5587" formatted="false">"Summary copied"</string>
+  <string name="ui_2f56342845a1" formatted="false">"Support summary"</string>
+  <string name="ui_a6a4efc600eb" formatted="false">"Resume after saving"</string>
+  <string name="ui_2d51b3f56456" formatted="false">"Returned an error"</string>
+  <string name="ui_9c044eab1e01" formatted="false">"Review power settings"</string>
+  <string name="ui_ca2f6939f800" formatted="false">"Review TV setup"</string>
+  <string name="ui_b237ea7bb003" formatted="false">"Review preparation"</string>
+  <string name="ui_9408efeb2b2a" formatted="false">"Exit for now"</string>
+  <string name="ui_c42f8576528c" formatted="false">"Saving your link"</string>
+  <string name="ui_93bf2d32ec33" formatted="false">"Save"</string>
+  <string name="ui_40f842618d41" formatted="false">"Save an over-the-air channel to test by voice. Availability depends on your tuner and the TCL Assistant skill."</string>
+  <string name="ui_a661dbb46076" formatted="false">"No response"</string>
+  <string name="ui_7284c7be1370" formatted="false">"TCL services are running"</string>
+  <string name="ui_f052f3fa36c2" formatted="false">"You will need a new code to link again."</string>
+  <string name="ui_d6b624938bc1" formatted="false">"Session closed"</string>
+  <string name="ui_210ffb913f4a" formatted="false">"Your link is saved. Preparing the TCL connection and controls…"</string>
+  <string name="ui_351c6f99e1d1" formatted="false">"Original SmartAlexa found. It will be enabled during setup."</string>
+  <string name="ui_289a1fbb72ac" formatted="false">"Your TV, connected to Alexa"</string>
+  <string name="ui_dfbc6c0e77df" formatted="false">"Your account is still linked to this TV."</string>
+  <string name="ui_47ba07345a54" formatted="false">"Original TTVSCore and SmartAlexa are available on this TV."</string>
+  <string name="ui_fc20a0a292aa" formatted="false">"TCL TV"</string>
+  <string name="ui_5fd0a6ec5beb" formatted="false">"TV prepared. Local authorization has ended."</string>
+  <string name="ui_a990fae73ed4" formatted="false">"Unexpected download size"</string>
+  <string name="ui_e62f50ceddeb" formatted="false">"The screen entered standby. Now try turning it on with Alexa."</string>
+  <string name="ui_dbe94972d2f4" formatted="false">"Test with Alexa"</string>
+  <string name="ui_8d303e8bac4b" formatted="false">"Test local volume control"</string>
+  <string name="ui_ae3685a75f19" formatted="false">"Test again"</string>
+  <string name="ui_ecd1f08853dd" formatted="false">"Alexa test"</string>
+  <string name="ui_f2096d7a9708" formatted="false">"Local test: sends the current volume to SmartAlexa. A volume indicator may appear, but the level should not change."</string>
+  <string name="ui_a78fad58c9e7" formatted="false">"All set"</string>
+  <string name="ui_e3550ff4c1d8" formatted="false">"Use the TV name listed in Alexa. The bridge stores and refreshes the session automatically."</string>
+  <string name="ui_70c06e34399a" formatted="false">"Use your Echo to control the TV."</string>
+  <string name="ui_24f4b7624ab0" formatted="false">"Use your remote to prepare this TV. You will need your phone to complete linking in Alexa."</string>
+  <string name="ui_13ca9c02dfb2" formatted="false">"Checking your TV…"</string>
+  <string name="ui_5cf8507e323a" formatted="false">"Checking components…"</string>
+  <string name="ui_0afb98394ccc" formatted="false">"Checking TCL components…"</string>
+  <string name="ui_4d804d6451b3" formatted="false">"Checking…"</string>
+  <string name="ui_d9331806d208" formatted="false">"Check TCL components"</string>
+  <string name="ui_95ae9f43f857" formatted="false">"Check again"</string>
+  <string name="ui_7083bd57d72e" formatted="false">"Check the components and local controls even when Alexa does not respond."</string>
+  <string name="ui_997bc1950bc7" formatted="false">"Link"</string>
+  <string name="ui_8a249e896bb0" formatted="false">"Link your TV to Alexa"</string>
+  <string name="ui_f96b69a18b3c" formatted="false">"Link your Alexa account"</string>
+  <string name="ui_140b70cc9e36" formatted="false">"You can try again. Your existing link will be preserved."</string>
+  <string name="ui_6da1db5a662b" formatted="false">"Back"</string>
+  <string name="ui_5b599451a96e" formatted="false">"\nTCL connection: "</string>
+  <string name="ui_97ad07701b9b" formatted="false">"\nControls ready: "</string>
+  <string name="ui_c3e4ad768b5e" formatted="false">"\nResult on the TV: "</string>
+  <string name="ui_8479200be01f" formatted="false">"\nLink detected: "</string>
+  <string name="ui_cdb71117f502" formatted="false">"\n\nLast test: "</string>
+  <string name="ui_feefaeca42dc" formatted="false">"\n“Alexa, turn on the TV”"</string>
+  <string name="ui_e295e8cad53c" formatted="false">"open YouTube on the TV"</string>
+  <string name="ui_5076ebb6c5a4" formatted="false">"on"</string>
+  <string name="ui_5bb078e3733a" formatted="false">"turn up the TV volume"</string>
+  <string name="ui_754543b97787" formatted="false">"not installed"</string>
+  <string name="ui_bfbeb39807d7" formatted="false">"off"</string>
+  <string name="ui_3b30a50ee271" formatted="false">"switch the TV to HDMI 1"</string>
+  <string name="ui_ea88e5f18315" formatted="false">"switch to channel "</string>
+  <string name="ui_05d7bf25bf10" formatted="false">"pause the TV"</string>
+  <string name="ui_54a198da403e" formatted="false">"mute the TV"</string>
+</resources>

@@ -27,12 +27,12 @@ final class StandbyCheck {
   static synchronized void confirm(Context c){if(canConfirm(c))state(c).edit().putBoolean("alexa_confirmed",true).apply();}
   static String summary(Context c){
     SharedPreferences p=state(c);
-    if(!p.contains("armed"))return "Nenhum teste de espera registrado.";
-    if(boot(c)<0)return "Não foi possível identificar o ciclo atual do Android nesta TV.";
-    if(p.getInt("boot",-2)!=boot(c))return "A TV reiniciou durante ou após o teste. Comece uma nova medição.";
-    if(!p.contains("duration")&&!sameObserver(p))return "O serviço interrompeu a observação. Comece uma nova medição.";
-    if(p.contains("duration"))return "Intervalo observado: "+(p.getLong("duration",0)/1000)+" s. "+
-      (p.getBoolean("alexa_confirmed",false)?"Despertar pela Alexa confirmado por você.":"Origem do despertar ainda não confirmada.");
-    return p.contains("off")?"Tela entrou em espera. Agora experimente ligar pela Alexa.":"Desligue a TV e tente ligar pela Alexa após o intervalo escolhido.";
+    if(!p.contains("armed"))return c.getString(R.string.ui_392b3095fed2);
+    if(boot(c)<0)return c.getString(R.string.ui_65843ff599f0);
+    if(p.getInt("boot",-2)!=boot(c))return c.getString(R.string.ui_3d41e36ea5da);
+    if(!p.contains("duration")&&!sameObserver(p))return c.getString(R.string.ui_207710fe6e7a);
+    if(p.contains("duration"))return c.getString(R.string.ui_b57acb05718e)+(p.getLong("duration",0)/1000)+" s. "+
+      (p.getBoolean("alexa_confirmed",false)?c.getString(R.string.ui_a31b8405a370):c.getString(R.string.ui_7f8dc73f3860));
+    return p.contains("off")?c.getString(R.string.ui_e62f50ceddeb):c.getString(R.string.ui_64e09ecf5ef7);
   }
 }

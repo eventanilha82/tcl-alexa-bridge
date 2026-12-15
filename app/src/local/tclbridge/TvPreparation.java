@@ -9,15 +9,15 @@ final class TvPreparation {
   static boolean hasProfile(Context c){try{RegistryClient.profile(c);return true;}catch(Exception e){return false;}}
   static boolean nativeReady(Context c){try{return NativeSigner.dryRun(c).optBoolean("verified")&&c.getPackageManager().getPackageInfo("com.tcl.smartalexa",0).getLongVersionCode()>=613250000L;}catch(Exception e){return false;}}
   static org.json.JSONObject components(Context c){org.json.JSONObject result=new org.json.JSONObject();try{
-    try{c.getPackageManager().getApplicationInfo("com.tcl.ttvs",0);}catch(PackageManager.NameNotFoundException e){return result.put("ready",false).put("message","O núcleo TCL (TTVSCore) não está instalado neste firmware.");}
-    try{if(!NativeSigner.dryRun(c).optBoolean("verified"))throw new Exception();}catch(Exception e){return result.put("ready",false).put("message","O núcleo TCL foi encontrado, mas não passou na verificação de compatibilidade deste firmware.");}
+    try{c.getPackageManager().getApplicationInfo("com.tcl.ttvs",0);}catch(PackageManager.NameNotFoundException e){return result.put("ready",false).put("message",c.getString(R.string.ui_5dd945ce5baf));}
+    try{if(!NativeSigner.dryRun(c).optBoolean("verified"))throw new Exception();}catch(Exception e){return result.put("ready",false).put("message",c.getString(R.string.ui_b9d820cbfde0));}
     android.content.pm.PackageInfo smart;
-    try{smart=c.getPackageManager().getPackageInfo("com.tcl.smartalexa",PackageManager.GET_SIGNING_CERTIFICATES);}catch(PackageManager.NameNotFoundException e){return result.put("ready",false).put("can_install_smartalexa",true).put("message","Falta instalar o SmartAlexa original da TCL.");}
+    try{smart=c.getPackageManager().getPackageInfo("com.tcl.smartalexa",PackageManager.GET_SIGNING_CERTIFICATES);}catch(PackageManager.NameNotFoundException e){return result.put("ready",false).put("can_install_smartalexa",true).put("message",c.getString(R.string.ui_b1a259098056));}
     boolean certificate=smart.signingInfo!=null&&smart.signingInfo.getApkContentsSigners().length==1&&SmartAlexaInstaller.CERT.equals(SmartAlexaInstaller.hex(java.security.MessageDigest.getInstance("SHA-256").digest(smart.signingInfo.getApkContentsSigners()[0].toByteArray())));
-    if(!certificate)return result.put("ready",false).put("message","A assinatura do SmartAlexa instalado não foi reconhecida. Confira a origem do aplicativo antes de continuar.");
-    if(smart.getLongVersionCode()<613250000L)return result.put("ready",false).put("can_install_smartalexa",true).put("message","Atualize o SmartAlexa para a versão validada neste projeto.");
-    return result.put("ready",true).put("message",smart.applicationInfo!=null&&!smart.applicationInfo.enabled?"SmartAlexa original detectado. Ele será ativado na preparação.":"TTVSCore e SmartAlexa originais disponíveis nesta TV.");
-  }catch(Exception e){try{result.put("ready",false).put("message","Não foi possível verificar os componentes da TV. Tente novamente.");}catch(Exception ignored){}return result;}}
+    if(!certificate)return result.put("ready",false).put("message",c.getString(R.string.ui_6d0bf08902a1));
+    if(smart.getLongVersionCode()<613250000L)return result.put("ready",false).put("can_install_smartalexa",true).put("message",c.getString(R.string.ui_2abf7fef056f));
+    return result.put("ready",true).put("message",smart.applicationInfo!=null&&!smart.applicationInfo.enabled?c.getString(R.string.ui_351c6f99e1d1):c.getString(R.string.ui_47ba07345a54));
+  }catch(Exception e){try{result.put("ready",false).put("message",c.getString(R.string.ui_649c19dc59ec));}catch(Exception ignored){}return result;}}
   static void verifyNetworkStandby(LocalAdb adb,String value)throws Exception{
     if(!value.equals(adb.shell("settings get system tcl_sys_network_standby_enabled")))throw new java.io.IOException("A TV não confirmou o ajuste de espera por rede");
   }
@@ -51,11 +51,11 @@ final class TvPreparation {
     return value;
   }
   static synchronized void run(Context c,LocalAdb adb,boolean standby,boolean saveProfile,Consumer<String> progress)throws Exception{
-    if(!"local.tclbridge".equals(c.getPackageName()))throw new IllegalStateException("Pacote de instalação incompatível");
+    if(!"local.tclbridge".equals(c.getPackageName()))throw new IllegalStateException(c.getString(R.string.ui_323b01dce186));
     adb.connect(progress);
     DeviceIdentity.Detected detected=null;
-    if(!hasProfile(c)){progress.accept("Identificando esta TV…");detected=DeviceIdentity.collect(c,adb);}
-    progress.accept("Preparando o início automático e os controles…");
+    if(!hasProfile(c)){progress.accept(c.getString(R.string.ui_c2c827bddd13));detected=DeviceIdentity.collect(c,adb);}
+    progress.accept(c.getString(R.string.ui_e32d39981094));
     String[] commands={
       "pm enable com.tcl.smartalexa",
       "cmd appops set local.tclbridge RUN_ANY_IN_BACKGROUND allow","cmd appops set local.tclbridge SYSTEM_ALERT_WINDOW allow",
@@ -66,26 +66,26 @@ final class TvPreparation {
       adb.shell("cmd appops set "+uid+"local.tclbridge "+op+" allow");
     }catch(LocalAdb.ShellRejected rejected){
       if(!PowerAttempt.unsupportedVendorOp(op,rejected.output))throw rejected;
-      progress.accept("O firmware não oferece "+op+"; seguindo sem esse ajuste opcional.");
+      progress.accept(c.getString(R.string.ui_a48636d134b9)+op+c.getString(R.string.ui_ac7a89b1a4b0));
     }
-    if(adb.isClosed())throw new java.io.IOException("Preparação cancelada");
+    if(adb.isClosed())throw new java.io.IOException(c.getString(R.string.ui_b198b7fbe277));
     SharedPreferences settings=c.getSharedPreferences("bridge",0);
-    if(standby){progress.accept("Preparando o despertar por Alexa…");if(PowerCompatibility.hasLowPowerStandby())adb.shell("pm grant local.tclbridge android.permission.WRITE_SECURE_SETTINGS");
+    if(standby){progress.accept(c.getString(R.string.ui_578fe295214a));if(PowerCompatibility.hasLowPowerStandby())adb.shell("pm grant local.tclbridge android.permission.WRITE_SECURE_SETTINGS");
       String before=networkStandby(adb);
       if(!settings.contains("network_standby_original_value")){
         String original=settings.contains("network_standby_original")?String.valueOf(settings.getInt("network_standby_original",0)):before;
         if(!original.matches("0|1|null")||!settings.edit().putString("network_standby_original_value",original).commit())
-          throw new java.io.IOException("Não foi possível salvar a espera anterior");
+          throw new java.io.IOException(c.getString(R.string.ui_91033073e442));
       }
       PowerAttempt.run(()->{
         if(!"1".equals(before)){restoreNetworkStandby(adb,"1");}
-        if(adb.isClosed())throw new java.io.IOException("Preparação cancelada");
+        if(adb.isClosed())throw new java.io.IOException(c.getString(R.string.ui_b198b7fbe277));
         PowerCompatibility.setEnabled(c,true);
       },()->{if(!"1".equals(before))restoreNetworkStandby(adb,before);});
     }else restorePower(c,adb,settings);
-    if(adb.isClosed())throw new java.io.IOException("Preparação cancelada");
+    if(adb.isClosed())throw new java.io.IOException(c.getString(R.string.ui_b198b7fbe277));
     if(detected!=null&&saveProfile)RegistryClient.installDetected(c,detected);
     c.getSharedPreferences("bridge",0).edit().putBoolean("autostart",true).putInt("setup_permissions_version",1).commit();
-    progress.accept("TV preparada. A autorização local foi encerrada.");
+    progress.accept(c.getString(R.string.ui_5fd0a6ec5beb));
   }
 }

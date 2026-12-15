@@ -6,7 +6,7 @@ Use Alexa na TCL C6K brasileira com configuração pelo controle remoto da TV. A
 
 **Versão 0.4.1 · Sem root ou troca de firmware · Projeto comunitário, sem certificação Works with Alexa.** A interface do aplicativo está em português.
 
-> **Para testes:** [0.5.0 · Central Alexa](docs/qa-v0.5.0.md) traz a interface Aurora e diagnóstico guiado. A recomendação estável continua sendo a 0.4.1.
+> **Em revisão:** [0.5.2 · Central Alexa](docs/release-notes-v0.5.2.md) traz a interface Aurora, diagnóstico guiado e localização automática pela TV. No launcher, o app aparece como **Central Alexa** em português do Brasil e **Alexa Hub** em inglês. O [QA da 0.5.2](docs/qa-v0.5.2.md) registra despertar pelo Echo após 93 s na C6K/G15 de referência. A 0.4.1 continua sendo a versão estável publicada.
 
 A **0.4.1** corrige membros privados do núcleo e a ordenação DEX da cópia de execução. Confira a [matriz de compatibilidade](docs/compatibility-v0.4.1.md) e o [QA](docs/qa-v0.4.1.md). A amostra **10.60.03** passou em 60 verificações isoladas na C6K/G15. O caso foi encerrado com confirmação de funcionamento informada pelo mantenedor. O [relato público inicial](https://www.reddit.com/r/AutomacaoResidencial/comments/1xetpjw/) documenta o vínculo após voltar à **10.58.16**; ele não comprova pareamento novo nem lista quais comandos passaram com a **10.60.03** ativa.
 

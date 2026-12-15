@@ -33,9 +33,9 @@ public class BridgeService extends Service {
 
   void promote(){
     NotificationManager nm=(NotificationManager)getSystemService(NOTIFICATION_SERVICE);
-    nm.createNotificationChannel(new NotificationChannel("bridge","Controle da TV por Alexa",NotificationManager.IMPORTANCE_LOW));
+    nm.createNotificationChannel(new NotificationChannel("bridge",getString(R.string.ui_91f63b9b9b0c),NotificationManager.IMPORTANCE_LOW));
     PendingIntent pi=PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class),PendingIntent.FLAG_IMMUTABLE);
-    startForeground(1,new Notification.Builder(this,"bridge").setSmallIcon(android.R.drawable.ic_media_play).setContentTitle("Alexa na TV").setContentText("Serviços TCL em execução").setContentIntent(pi).setOngoing(true).build());
+    startForeground(1,new Notification.Builder(this,"bridge").setSmallIcon(android.R.drawable.ic_media_play).setContentTitle(getString(R.string.ui_b2d3a519b79f)).setContentText(getString(R.string.ui_7284c7be1370)).setContentIntent(pi).setOngoing(true).build());
   }
   @Override public void onCreate(){super.onCreate();promote();
     applyPowerCompatibility();
