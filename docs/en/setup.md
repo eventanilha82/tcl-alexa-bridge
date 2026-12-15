@@ -1,8 +1,8 @@
-# TV setup — 0.4.1
+# TV setup — 0.5.2
 
 [Português (Brasil)](../setup.md) | **English** · [Home](../../README.en.md)
 
-Use the TV remote for setup and your phone for linking in the Alexa app. No computer commands or JSON profile are needed in the validated flow. **The app UI is in Portuguese:** this guide keeps the actual button labels and explains them in English. Screenshots also show the Portuguese UI.
+Use the TV remote for setup and your phone for linking in the Alexa app. No computer commands or JSON profile are needed in the validated flow. The interface and launcher name follow the TV language. Screenshots show the earlier Portuguese interface for reference.
 
 Tested combination: TCL C6K/G15 BR, Android 14, firmware V8-0016T01-LF1V048, TTVSCore 10.58.16 and SmartAlexa 6.13.25. The TV should be configured for Brazil and connected to Wi-Fi. Preparation depends on local ADB port 5555, available on the tested firmware. Other combinations may need adaptation; this guide does not establish support for other regions or skill availability in another Alexa account.
 
@@ -10,13 +10,13 @@ Tested combination: TCL C6K/G15 BR, Android 14, firmware V8-0016T01-LF1V048, TTV
 
 In Downloader on your TV, open:
 
-<https://github.com/eventanilha82/tcl-alexa-bridge/releases/download/v0.4.1/TCL-Alexa-Bridge-0.4.1.apk>
+<https://github.com/eventanilha82/tcl-alexa-bridge/releases/download/v0.5.2/TCL-Alexa-Bridge-0.5.2.apk>
 
 Install over an existing official bridge APK without uninstalling or clearing data to preserve linking. Read the [compatibility scope](compatibility-v0.4.1.md) and [0.4.1 QA](qa-v0.4.1.md).
 
-Install the APK and open **Alexa na TV**. Allow installation from the source used by Downloader when Android asks.
+Install the APK and open **Alexa Hub**. Allow installation from the source used by Downloader when Android asks.
 
-The bridge checks the installed TTVSCore and original SmartAlexa. If SmartAlexa is missing or old, choose **Instalar SmartAlexa** (Install SmartAlexa). Allow **Alexa na TV** to install apps in Android settings and return to the wizard. It downloads the original APK, verifies its hash, package, version and certificate, then opens Android's installer for confirmation.
+The bridge checks the installed TTVSCore and original SmartAlexa. If SmartAlexa is missing or old, choose **Install SmartAlexa**. Allow **Alexa Hub** to install apps in Android settings and return to the wizard. It downloads the original APK, verifies its hash, package, version and certificate, then opens Android's installer for confirmation.
 
 You can also download SmartAlexa directly in Downloader:
 
@@ -28,11 +28,11 @@ SmartAlexa is proprietary TCL software; see [provenance, hashes and terms](third
 
 ## 2. Prepare the TV once
 
-1. Select **Começar configuração** (Start setup), then **Abrir configurações da TV** (Open TV settings).
+1. Select **Start setup**, then **Open TV settings**.
 2. If developer options are not available yet, go to System → About and select the Android TV build/version seven times, following your TCL menu.
 3. Enable the USB/network debugging option provided by the firmware and return to the wizard. Menu names vary; the connection is only to the TV itself at `127.0.0.1:5555`.
-4. Choose whether to enable **Permitir ligar a TV por Alexa em espera** (Allow Alexa to turn on the TV in standby). This optional feature may increase power consumption and grants a broad protected-settings permission to adjust Low Power Standby.
-5. Select **Autorizar e preparar** (Authorize and prepare). Confirm **Permitir** (Allow) in Android's debugging prompt.
+4. Choose whether to enable **Allow Alexa to wake the TV**. This optional feature may increase power consumption and grants a broad protected-settings permission to adjust Low Power Standby.
+5. Select **Authorize and prepare**. Confirm **Allow** in Android's debugging prompt.
 
 ![Preparation and authorization using the remote; standby wake is optional](../images/preparar.png)
 
@@ -44,11 +44,11 @@ After preparation, the local socket is closed and the temporary private key disc
 
 ## 3. Link Alexa
 
-1. At **Vincular Alexa** (Link Alexa), select **Gerar meu código** (Generate my code).
+1. At **Link Alexa**, select **Generate my code**.
 2. On your phone, open Alexa and the **TCL Assistant** skill's linking flow available to your account.
 3. Enter the code shown on the TV before it expires. Generate another in the wizard if needed.
 4. Wait for confirmation on the TV. A linked account and a connection ready for controls are shown as separate states.
-5. When **Concluir configuração** (Finish setup) appears, continue and select **Ir para o painel** (Go to dashboard).
+5. When **Finish setup** appears, continue and select **Go to dashboard**.
 
 The code comes from the native TTVSCore flow. Registration, link confirmation, renewal and connection run in the app; no credential import is needed. A valid link already held by this installation is recognized and resumed. Data from another installation is not transferred automatically.
 
@@ -68,4 +68,4 @@ Reboot recovered the service, account, cloud, executor and persistence without o
 
 If local ADB port 5555 is unavailable, the wizard reports that preparation is unavailable on this firmware. Do not change country or invent identifiers to work around the failure. Report model, firmware and failed step, without publishing IDs, MAC addresses, codes or tokens.
 
-To reapply permissions or change standby options, open **Configurar esta TV** (Configure this TV) on the dashboard. See [recovery](rollback.md) for power restoration and updating/reverting builds.
+To reapply permissions or change standby options, open the setup wizard on the dashboard. See [recovery](rollback.md) for power restoration and updating/reverting builds.

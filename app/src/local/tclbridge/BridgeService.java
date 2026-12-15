@@ -28,20 +28,28 @@ public class BridgeService extends Service {
   volatile JSONObject credentials;WakeSupport wakeSupport;PowerManager.WakeLock wake;
   boolean waitingCode=false;long codeExpiresAt=0,lastLinkCheck=0,nextInit=0;
   String powerError="";volatile String configurationError="",setupError="";
-  volatile long disconnectedSince=0,lastRecovery=0;long lastExecutorCheck;volatile long generation;ConnectivityManager.NetworkCallback networkCallback;
+  volatile long disconnectedSince=0,lastRecovery=0;long lastExecutorCheck;volatile long generation;ConnectivityManager.NetworkCallback networkCallback;BroadcastReceiver screenObserver;
   String savedCredentials="";String lastEngineState="";
 
   void promote(){
     NotificationManager nm=(NotificationManager)getSystemService(NOTIFICATION_SERVICE);
-    nm.createNotificationChannel(new NotificationChannel("bridge","Controle da TV por Alexa",NotificationManager.IMPORTANCE_LOW));
+    nm.createNotificationChannel(new NotificationChannel("bridge",getString(R.string.ui_91f63b9b9b0c),NotificationManager.IMPORTANCE_LOW));
     PendingIntent pi=PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class),PendingIntent.FLAG_IMMUTABLE);
-    startForeground(1,new Notification.Builder(this,"bridge").setSmallIcon(android.R.drawable.ic_media_play).setContentTitle("Alexa na TV").setContentText("Serviços TCL em execução").setContentIntent(pi).setOngoing(true).build());
+    startForeground(1,new Notification.Builder(this,"bridge").setSmallIcon(android.R.drawable.ic_media_play).setContentTitle(getString(R.string.ui_b2d3a519b79f)).setContentText(getString(R.string.ui_7284c7be1370)).setContentIntent(pi).setOngoing(true).build());
   }
   @Override public void onCreate(){super.onCreate();promote();
     applyPowerCompatibility();
     wake=((PowerManager)getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"TCLBridge:connection");wake.acquire();
     ensureWakeSupport();
     RecoveryJob.schedule(this);
+    StandbyCheck.observerStarted();
+    screenObserver=new BroadcastReceiver(){@Override public void onReceive(Context c,Intent i){
+      if(Intent.ACTION_SCREEN_ON.equals(i.getAction()))StandbyCheck.screen(c,true);
+      else if(Intent.ACTION_SCREEN_OFF.equals(i.getAction()))StandbyCheck.screen(c,false);
+    }};
+    IntentFilter screenEvents=new IntentFilter(Intent.ACTION_SCREEN_ON);screenEvents.addAction(Intent.ACTION_SCREEN_OFF);
+    if(Build.VERSION.SDK_INT>=33)registerReceiver(screenObserver,screenEvents,Context.RECEIVER_NOT_EXPORTED);
+    else registerReceiver(screenObserver,screenEvents,"local.tclbridge.INTERNAL_RECEIVER",null);
     ConnectivityManager cm=(ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE);networkCallback=new ConnectivityManager.NetworkCallback(){@Override public void onAvailable(Network network){disconnectedSince=0;main.postDelayed(()->{if(alive&&!draining&&core!=null&&!core.connected())recoverSocket();},1500);}};cm.registerDefaultNetworkCallback(networkCallback);
     event("Companion iniciado — modo TTVSCore");net.scheduleWithFixedDelay(()->tick(),0,1,TimeUnit.SECONDS);
   }
@@ -142,13 +150,13 @@ public class BridgeService extends Service {
         main.post(()->{
           if(!alive||draining||!getSharedPreferences("bridge",0).getBoolean("enabled",false)||expectedGeneration!=generation){initializing=false;return;}
           EmbeddedCore candidate=new EmbeddedCore(this,text->event(text));
-          try{candidate.start(tokenCopy,profile);core=candidate;event("Motor original TCL ativo");}
-          catch(Throwable e){candidate.stop();Throwable cause=root(e);Log.e(TAG,"TCL engine initialization",cause);event("Motor TCL indisponível: "+cause.getClass().getSimpleName());nextInit=System.currentTimeMillis()+60000;}
+          try{candidate.start(tokenCopy,profile);core=candidate;configurationError="";event("Motor original TCL ativo");}
+          catch(Throwable e){candidate.stop();Throwable cause=root(e);Log.e(TAG,"TCL engine initialization",cause);configurationError="O núcleo TCL não iniciou nesta configuração.";event("Motor TCL indisponível: "+cause.getClass().getSimpleName());nextInit=System.currentTimeMillis()+60000;}
           finally{initializing=false;}
         });
       }
       writeState();
-    }catch(Exception e){initializing=false;nextInit=System.currentTimeMillis()+30000;event("Inicialização TCL: "+root(e).getClass().getSimpleName());}
+    }catch(Exception e){initializing=false;nextInit=System.currentTimeMillis()+30000;if(core==null)configurationError="Não foi possível iniciar os controles TCL.";writeState();event("Inicialização TCL: "+root(e).getClass().getSimpleName());}
   }
   JSONObject request(String method,String path,JSONObject body)throws Exception{
     HttpsURLConnection c=(HttpsURLConnection)new URL(HOST+path).openConnection();c.setRequestMethod(method);c.setConnectTimeout(15000);c.setReadTimeout(15000);c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json; charset=utf-8");
@@ -233,8 +241,8 @@ public class BridgeService extends Service {
   }
   void recoverSocket(){if(draining||core==null||core.connected())return;lastRecovery=SystemClock.elapsedRealtime();try{core.reconnect();event("Recuperação automática da conexão TCL");}catch(Exception e){event("Recuperação TCL: "+root(e).getClass().getSimpleName());}}
   @Override public void onTaskRemoved(Intent intent){RecoveryJob.schedule(this);event("Tela fechada; controle permanece em segundo plano");}
-  void writeJson(String name,JSONObject value)throws Exception{File temp=new File(getFilesDir(),name+".tmp"),target=new File(getFilesDir(),name);try(FileOutputStream out=new FileOutputStream(temp)){out.write(value.toString().getBytes(StandardCharsets.UTF_8));}if(!temp.renameTo(target))throw new IOException("State commit failed");}
-  void writeState(){try{EmbeddedCore active=core;writeJson("state.json",new JSONObject().put("configured",credentials!=null).put("updated_at",System.currentTimeMillis()).put("service_running",alive).put("linked",linked).put("connected",active!=null&&active.connected()).put("executor",active!=null&&active.executorConnected()).put("persisted",active!=null&&active.persisted()).put("draining",draining).put("pending_subscriptions",active==null?0:active.pendingSubscriptions()).put("resume_requested",resumeRequested).put("drain_uncertain",drainUncertain).put("interrupted_auth",interruptedAuth).put("configuration_error",configurationError).put("setup_error",setupError).put("standby_compatibility",PowerCompatibility.enabled(this)).put("mode","ttvscore_smartalexa_bridge").put("metrics",active==null?new JSONObject():active.metrics.snapshot()).put("standby_exempt",Build.VERSION.SDK_INT<34||((PowerManager)getSystemService(POWER_SERVICE)).isExemptFromLowPowerStandby()).put("network_standby",Settings.System.getInt(getContentResolver(),"tcl_sys_network_standby_enabled",0)==1).put("enabled",getSharedPreferences("bridge",0).getBoolean("enabled",false)));}catch(Exception ignored){}}
+  synchronized void writeJson(String name,JSONObject value)throws Exception{File temp=new File(getFilesDir(),name+".tmp"),target=new File(getFilesDir(),name);try(FileOutputStream out=new FileOutputStream(temp)){out.write(value.toString().getBytes(StandardCharsets.UTF_8));}if(!temp.renameTo(target))throw new IOException("State commit failed");}
+  void writeState(){try{EmbeddedCore active=core;writeJson("state.json",new JSONObject().put("configured",credentials!=null).put("updated_at",System.currentTimeMillis()).put("service_running",alive).put("linked",linked).put("connected",active!=null&&active.connected()).put("executor",active!=null&&active.executorConnected()).put("persisted",active!=null&&active.persisted()).put("draining",draining).put("pending_subscriptions",active==null?0:active.pendingSubscriptions()).put("resume_requested",resumeRequested).put("drain_uncertain",drainUncertain).put("interrupted_auth",interruptedAuth).put("configuration_error",configurationError).put("setup_error",setupError).put("standby_compatibility",PowerCompatibility.enabled(this)).put("mode","ttvscore_smartalexa_bridge").put("metrics",active==null?new JSONObject():active.metrics.snapshot()).put("command_observations",active==null?new JSONObject():active.metrics.recentSnapshot()).put("standby_exempt",PowerCompatibility.exempt(this)).put("standby_policy",PowerCompatibility.policy(this)).put("network_standby",Settings.System.getInt(getContentResolver(),"tcl_sys_network_standby_enabled",0)==1).put("enabled",getSharedPreferences("bridge",0).getBoolean("enabled",false)));}catch(Exception ignored){}}
   @Override public IBinder onBind(Intent i){return null;}
   @Override protected synchronized void dump(FileDescriptor fd,PrintWriter out,String[] args){
     if(args!=null&&args.length>0&&"test-pause".equals(args[0])){main.post(()->requestPause());out.println("Pausa assíncrona solicitada");return;}
@@ -248,13 +256,13 @@ public class BridgeService extends Service {
     if(args!=null&&args.length>0&&"test-executor-disconnect".equals(args[0])){main.post(()->{try{core.disconnectExecutorForTest();event("Teste: executor desconectado");}catch(Exception e){event("Teste de executor indisponível");}});out.println("Teste de recuperação do executor agendado");return;}
     out.println("Alexa na TV 0.4.1 — TTVSCore + SmartAlexa oficiais");EmbeddedCore active=core;
     out.println("cloud_connected="+(active!=null&&active.connected()));out.println("tcl_executor_connected="+(active!=null&&active.executorConnected()));
-    out.println("native_state_persisted="+(active!=null&&active.persisted()));out.println("account_linked="+linked);out.println("standby_exempt="+(Build.VERSION.SDK_INT<34||((PowerManager)getSystemService(POWER_SERVICE)).isExemptFromLowPowerStandby()));out.println("standby_compatibility="+getSharedPreferences("bridge",0).getBoolean("standby_compatibility",false));out.println("autostart="+getSharedPreferences("bridge",0).getBoolean("autostart",true));
+    out.println("native_state_persisted="+(active!=null&&active.persisted()));out.println("account_linked="+linked);out.println("standby_exempt="+PowerCompatibility.exempt(this));out.println("standby_compatibility="+getSharedPreferences("bridge",0).getBoolean("standby_compatibility",false));out.println("autostart="+getSharedPreferences("bridge",0).getBoolean("autostart",true));
     out.println("draining="+draining);out.println("pending_subscriptions="+(active==null?0:active.pendingSubscriptions()));out.println("resume_requested="+resumeRequested);out.println("drain_uncertain="+drainUncertain);
     out.println("forwarding=all_native_messages");out.println("metrics="+(active==null?"{}":active.metrics.snapshot()));
     if(active!=null)try{long expiry=active.credentials().optLong("expires_at");out.println("token_expires_at="+expiry);out.println("token_remaining_seconds="+Math.max(0,expiry-System.currentTimeMillis()/1000));}catch(Exception ignored){}
     for(String event:events)out.println(event);
   }
-  @Override public void onDestroy(){interruptedAuth=core!=null&&core.pendingSubscriptions()>0;if(interruptedAuth)event("Android encerrou durante autenticação; resposta do servidor pode estar incerta");alive=false;generation++;if(networkCallback!=null)try{((ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE)).unregisterNetworkCallback(networkCallback);}catch(Exception ignored){}main.removeCallbacksAndMessages(null);if(core!=null){core.stop();core=null;}if(wakeSupport!=null)wakeSupport.stop();net.shutdownNow();
+  @Override public void onDestroy(){interruptedAuth=core!=null&&core.pendingSubscriptions()>0;if(interruptedAuth)event("Android encerrou durante autenticação; resposta do servidor pode estar incerta");alive=false;generation++;StandbyCheck.observerStopped();if(screenObserver!=null)try{unregisterReceiver(screenObserver);}catch(IllegalArgumentException ignored){}if(networkCallback!=null)try{((ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE)).unregisterNetworkCallback(networkCallback);}catch(Exception ignored){}main.removeCallbacksAndMessages(null);if(core!=null){core.stop();core=null;}if(wakeSupport!=null)wakeSupport.stop();net.shutdownNow();
     if(wake!=null&&wake.isHeld())wake.release();writeState();event("Companion encerrado");super.onDestroy();
   }
 }

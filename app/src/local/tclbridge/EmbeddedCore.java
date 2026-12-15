@@ -84,7 +84,9 @@ final class EmbeddedCore {
           if(Intent.ACTION_DREAMING_STARTED.equals(action)||Intent.ACTION_DREAMING_STOPPED.equals(action))return;
           try{receiver.onReceive(context,intent);}catch(LinkageError e){report.accept("Adaptador TROM: "+e.getClass().getSimpleName());}
         }};
-        receivers.add(relay);return host.registerReceiver(relay,filter,Context.RECEIVER_NOT_EXPORTED);
+        receivers.add(relay);
+        if(Build.VERSION.SDK_INT>=33)return host.registerReceiver(relay,filter,Context.RECEIVER_NOT_EXPORTED);
+        return host.registerReceiver(relay,filter,"local.tclbridge.INTERNAL_RECEIVER",null);
       }
     };
     CoreReflection.field(loader.loadClass("com.tcl.ff.component.utils.common.Utils"),"sApp").set(null,new CoreApplication(host.getApplicationContext()));
