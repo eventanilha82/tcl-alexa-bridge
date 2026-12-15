@@ -4,16 +4,16 @@
 
 Use Alexa na TCL C6K brasileira com configuração pelo controle remoto da TV. A ponte cuida do vínculo, da conexão e da recuperação; os componentes nativos **TTVSCore e SmartAlexa continuam necessários** para integrar e executar os comandos.
 
-**Versão 0.4.1 · Sem root ou troca de firmware · Projeto comunitário, sem certificação Works with Alexa.** A interface do aplicativo está em português.
+**Versão 0.5.2 · Sem root ou troca de firmware · Projeto comunitário, sem certificação Works with Alexa.**
 
-> **Em revisão:** [0.5.2 · Central Alexa](docs/release-notes-v0.5.2.md) traz a interface Aurora, diagnóstico guiado e localização automática pela TV. No launcher, o app aparece como **Central Alexa** em português do Brasil e **Alexa Hub** em inglês. O [QA da 0.5.2](docs/qa-v0.5.2.md) registra despertar pelo Echo após 93 s na C6K/G15 de referência. A 0.4.1 continua sendo a versão estável publicada.
+> [0.5.2 · Central Alexa](docs/release-notes-v0.5.2.md) traz a interface Aurora, diagnóstico guiado e localização automática pela TV. No launcher, o app aparece como **Central Alexa** em português do Brasil e **Alexa Hub** em inglês. O [QA da 0.5.2](docs/qa-v0.5.2.md) registra despertar pelo Echo após 93 s na C6K/G15 de referência. A 0.4.1 continua disponível como versão anterior.
 
 A **0.4.1** corrige membros privados do núcleo e a ordenação DEX da cópia de execução. Confira a [matriz de compatibilidade](docs/compatibility-v0.4.1.md) e o [QA](docs/qa-v0.4.1.md). A amostra **10.60.03** passou em 60 verificações isoladas na C6K/G15. O caso foi encerrado com confirmação de funcionamento informada pelo mantenedor. O [relato público inicial](https://www.reddit.com/r/AutomacaoResidencial/comments/1xetpjw/) documenta o vínculo após voltar à **10.58.16**; ele não comprova pareamento novo nem lista quais comandos passaram com a **10.60.03** ativa.
 
 ## Comece aqui
 
-1. Na TV, use o Downloader para baixar e instalar o [TCL Alexa Bridge 0.4.1](https://github.com/eventanilha82/tcl-alexa-bridge/releases/download/v0.4.1/TCL-Alexa-Bridge-0.4.1.apk).
-2. Abra **Alexa na TV**. Se solicitado, escolha **Instalar SmartAlexa** e confirme o instalador do Android.
+1. Na TV, use o Downloader para baixar e instalar o [TCL Alexa Bridge 0.5.2](https://github.com/eventanilha82/tcl-alexa-bridge/releases/download/v0.5.2/TCL-Alexa-Bridge-0.5.2.apk).
+2. Abra **Central Alexa**. Se solicitado, escolha **Instalar SmartAlexa** e confirme o instalador do Android.
 3. Siga **Começar configuração**, habilite a depuração indicada pelo assistente e selecione **Autorizar e preparar**. Confirme a autorização do Android na própria TV.
 4. Selecione **Gerar meu código** e conclua o vínculo no celular pela skill **TCL Assistant**, no app Alexa.
 5. Aguarde conta, conexão e controles prontos. Teste pelo Echo usando o nome exato da TV cadastrado na Alexa.
@@ -54,7 +54,7 @@ Não há comprovação de paridade de 100%, uma noite inteira em standby, confir
 
 ## Downloads e contribuição
 
-A [release v0.4.1](https://github.com/eventanilha82/tcl-alexa-bridge/releases/tag/v0.4.1) contém o APK da ponte e o [SmartAlexa 6.13.25 original](https://github.com/eventanilha82/tcl-alexa-bridge/releases/download/v0.4.1/SmartAlexa-6.13.25.apk) como arquivos separados. O assistente pode baixar o SmartAlexa; TTVSCore deve existir na TV.
+Baixe o [APK da ponte 0.5.2](https://github.com/eventanilha82/tcl-alexa-bridge/releases/download/v0.5.2/TCL-Alexa-Bridge-0.5.2.apk). O [SmartAlexa 6.13.25 original](https://github.com/eventanilha82/tcl-alexa-bridge/releases/download/v0.4.1/SmartAlexa-6.13.25.apk) também está disponível separadamente. O TTVSCore deve existir na TV.
 
 Para compilar, siga o [guia do zero](docs/build.md). O projeto usa Java/Android, sem Gradle obrigatório. Código próprio sob MIT; adblib modificado sob BSD; componentes TCL são proprietários. Veja [origem e licenças](THIRD_PARTY_NOTICES.md).
 

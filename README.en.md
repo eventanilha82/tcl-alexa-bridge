@@ -4,16 +4,16 @@
 
 Use Alexa on a Brazilian TCL C6K with setup using the TV remote. The bridge manages linking, connection and recovery; the native **TTVSCore and SmartAlexa components remain required** for integration and command execution.
 
-**Version 0.4.1 · No root or firmware flashing · Community project, without Works with Alexa certification.** The app interface is currently in Portuguese.
+**Version 0.5.2 · No root or firmware flashing · Community project, without Works with Alexa certification.**
 
-> **In review:** [0.5.2 · Central Alexa](docs/release-notes-v0.5.2.md) adds the Aurora interface, guided diagnostics and automatic localization. The app appears as **Alexa Hub** in English and **Central Alexa** in Brazilian Portuguese. [0.5.2 QA](docs/qa-v0.5.2.md) records Echo wake after 93 seconds on the reference C6K/G15. 0.4.1 remains the published stable release.
+> [0.5.2 · Alexa Hub](docs/release-notes-v0.5.2.md) adds the Aurora interface, guided diagnostics and automatic localization. The app appears as **Alexa Hub** in English and **Central Alexa** in Brazilian Portuguese. [0.5.2 QA](docs/en/qa-v0.5.2.md) records Echo wake after 93 seconds on the reference C6K/G15. 0.4.1 remains available as a previous release.
 
 **0.4.1** fixes private core members and DEX string ordering in the runtime copy. See the [compatibility matrix](docs/en/compatibility-v0.4.1.md) and [QA](docs/en/qa-v0.4.1.md). The **10.60.03** sample passed 60 isolated checks on the C6K/G15. The maintainer reported community confirmation that the setup works and closed the case. The [initial public report](https://www.reddit.com/r/AutomacaoResidencial/comments/1xetpjw/alexa_na_tcl_c6k_brasileira_ponte_gratuita_com/) documents linking after reverting to **10.58.16**; it does not verify fresh linking or list which commands passed with **10.60.03** active.
 
 ## Start here
 
-1. On the TV, use Downloader to download and install [TCL Alexa Bridge 0.4.1](https://github.com/eventanilha82/tcl-alexa-bridge/releases/download/v0.4.1/TCL-Alexa-Bridge-0.4.1.apk).
-2. Open **Alexa na TV**. If prompted, select **Instalar SmartAlexa** (Install SmartAlexa) and confirm the Android installer.
+1. On the TV, use Downloader to download and install [TCL Alexa Bridge 0.5.2](https://github.com/eventanilha82/tcl-alexa-bridge/releases/download/v0.5.2/TCL-Alexa-Bridge-0.5.2.apk).
+2. Open **Alexa Hub**. If prompted, select **Instalar SmartAlexa** (Install SmartAlexa) and confirm the Android installer.
 3. Follow **Começar configuração** (Start setup), enable the debugging option indicated by the wizard, then select **Autorizar e preparar** (Authorize and prepare). Confirm Android's authorization prompt on the TV.
 4. Select **Gerar meu código** (Generate my code), then finish linking on your phone through the **TCL Assistant** skill in the Alexa app.
 5. Wait until the account, connection and controls are ready. Test through your Echo using the exact TV name registered in Alexa.
@@ -54,7 +54,7 @@ There is no evidence of 100% parity, overnight standby, phone confirmation with 
 
 ## Downloads and contributions
 
-The [v0.4.1 release](https://github.com/eventanilha82/tcl-alexa-bridge/releases/tag/v0.4.1) contains the bridge APK and [original SmartAlexa 6.13.25](https://github.com/eventanilha82/tcl-alexa-bridge/releases/download/v0.4.1/SmartAlexa-6.13.25.apk) as separate files. The wizard can download SmartAlexa; TTVSCore must already exist on the TV.
+Download the [0.5.2 bridge APK](https://github.com/eventanilha82/tcl-alexa-bridge/releases/download/v0.5.2/TCL-Alexa-Bridge-0.5.2.apk). The [original SmartAlexa 6.13.25](https://github.com/eventanilha82/tcl-alexa-bridge/releases/download/v0.4.1/SmartAlexa-6.13.25.apk) is also available separately. TTVSCore must already be installed on the TV.
 
 To compile, follow the [build guide](docs/en/build.md). The project uses Java/Android without requiring Gradle. Original code is MIT; modified adblib is BSD; TCL components are proprietary. See [provenance and licenses](docs/en/third-party-notices.md).
 

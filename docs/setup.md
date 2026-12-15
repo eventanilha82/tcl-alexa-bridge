@@ -1,8 +1,8 @@
-# Configuração na TV — 0.4.1
+# Configuração na TV — 0.5.2
 
 **Português (Brasil)** | [English](en/setup.md) · [Início](../README.md)
 
-O assistente usa o controle remoto da TV. O celular é usado para o vínculo no aplicativo Alexa. Não é necessário montar um perfil JSON nem executar comandos num computador no fluxo validado.
+O assistente usa o controle remoto da TV. O celular é usado para o vínculo no aplicativo Alexa. A interface segue o idioma da TV. As imagens ilustram as etapas em uma versão anterior. Não é necessário montar um perfil JSON nem executar comandos num computador no fluxo validado.
 
 A combinação testada é TCL C6K/G15 BR, Android 14, firmware V8-0016T01-LF1V048, TTVSCore 10.58.16 e SmartAlexa 6.13.25. A TV deve estar configurada para Brasil e conectada ao Wi-Fi. O assistente depende de ADB local na porta 5555, disponível no firmware testado. Outras combinações podem exigir adaptação.
 
@@ -12,11 +12,11 @@ Se já usa o APK oficial da ponte, instale por cima, sem desinstalar ou limpar d
 
 No Downloader da TV, abra:
 
-<https://github.com/eventanilha82/tcl-alexa-bridge/releases/download/v0.4.1/TCL-Alexa-Bridge-0.4.1.apk>
+<https://github.com/eventanilha82/tcl-alexa-bridge/releases/download/v0.5.2/TCL-Alexa-Bridge-0.5.2.apk>
 
-Instale o APK e abra **Alexa na TV**. Autorize a instalação pela fonte usada pelo Downloader quando o Android solicitar.
+Instale o APK e abra **Central Alexa**. Autorize a instalação pela fonte usada pelo Downloader quando o Android solicitar.
 
-A ponte verifica TTVSCore e o SmartAlexa original instalado. Se o SmartAlexa estiver ausente ou antigo, escolha **Instalar SmartAlexa**. Permita que **Alexa na TV** instale aplicativos na tela do Android e volte ao assistente. Ele baixa o APK original, verifica hash, pacote, versão e certificado e abre o instalador do Android para sua confirmação.
+A ponte verifica TTVSCore e o SmartAlexa original instalado. Se o SmartAlexa estiver ausente ou antigo, escolha **Instalar SmartAlexa**. Permita que **Central Alexa** instale aplicativos na tela do Android e volte ao assistente. Ele baixa o APK original, verifica hash, pacote, versão e certificado e abre o instalador do Android para sua confirmação.
 
 O SmartAlexa também pode ser baixado diretamente no Downloader:
 
@@ -68,4 +68,4 @@ O reinício já recuperou serviço, vínculo, nuvem, executor e persistência se
 
 Se a TV não oferecer ADB local na porta 5555, o assistente informa que a preparação não está disponível nesse firmware. Não troque o país ou invente identificadores para contornar a falha. Relate modelo, firmware e etapa que falhou, sem publicar IDs, MACs, códigos ou tokens.
 
-Para refazer permissões ou alterar a opção de standby, abra **Configurar esta TV** no painel. Para restaurar energia e atualizar/reverter builds, consulte [recuperação](rollback.md).
+Para refazer permissões ou alterar a opção de standby, volte ao assistente de configuração pelo painel. Para restaurar energia e atualizar/reverter builds, consulte [recuperação](rollback.md).
