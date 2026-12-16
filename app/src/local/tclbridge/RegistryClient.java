@@ -27,6 +27,11 @@ final class RegistryClient {
         catch(FileNotFoundException e){throw new IOException("Configure o perfil desta TV em device-profile.json antes de vincular a conta");}
       }
     }
+    boolean macChanged=DeviceIdentity.ensureWireMac(context,profile);
+    if(macChanged&&privateFile.exists()){
+      savePrivate(context,profile,privateFile);
+      context.getSharedPreferences("bridge",0).edit().putBoolean("profile_mac_synced",false).apply();
+    }
     String name=Settings.Global.getString(context.getContentResolver(),"device_name");
     if(name!=null&&!name.trim().isEmpty())profile.put("tv_name",name.trim().substring(0,Math.min(name.trim().length(),128)));
     return profile;
