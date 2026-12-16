@@ -51,7 +51,7 @@ public class BridgeService extends Service {
     if(Build.VERSION.SDK_INT>=33)registerReceiver(screenObserver,screenEvents,Context.RECEIVER_NOT_EXPORTED);
     else registerReceiver(screenObserver,screenEvents,"local.tclbridge.INTERNAL_RECEIVER",null);
     ConnectivityManager cm=(ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE);networkCallback=new ConnectivityManager.NetworkCallback(){@Override public void onAvailable(Network network){disconnectedSince=0;main.postDelayed(()->{if(alive&&!draining&&core!=null&&!core.connected())recoverSocket();},1500);}};cm.registerDefaultNetworkCallback(networkCallback);
-    event("Companion iniciado — modo TTVSCore");net.scheduleWithFixedDelay(()->tick(),0,1,TimeUnit.SECONDS);
+    event("Companion iniciado - modo TTVSCore");net.scheduleWithFixedDelay(()->{try{tick();}catch(Throwable e){Log.e(TAG,"tick task",root(e));}},0,1,TimeUnit.SECONDS);
   }
   @Override public int onStartCommand(Intent intent,int flags,int id){
     promote();latestStartId=id;
@@ -103,7 +103,8 @@ public class BridgeService extends Service {
     if(resume){nextInit=0;lastLinkCheck=0;disconnectedSince=0;lastEngineState="";ensureWakeSupport();event("Retomando com o estado privado atualizado");dispatchAction(next,next==null?"START":next.getAction());}
     else stopSelf(latestStartId);
   }
-  synchronized void event(String text){
+  synchronized void event(String text){ // check
+
     Log.i(TAG,text);events.addFirst(new SimpleDateFormat("HH:mm:ss",Locale.ROOT).format(new Date())+"  "+text);while(events.size()>35)events.removeLast();
     try{StringBuilder s=new StringBuilder();for(String e:events)s.append(e).append('\n');Files.write(new File(getFilesDir(),"status.txt").toPath(),s.toString().getBytes(StandardCharsets.UTF_8));}catch(Exception ignored){}
   }
@@ -140,6 +141,10 @@ public class BridgeService extends Service {
         writeState();return;
       }
       readCredentials();if(credentials==null){writeState();return;}
+      if(!getSharedPreferences("bridge",0).getBoolean("profile_mac_synced",false)){
+        JSONObject localProfile=RegistryClient.profile(this);
+        if(localProfile.optString("mac").toLowerCase(java.util.Locale.ROOT).contains("wire="))updateProfile();
+      }
       if(lastLinkCheck==0||waitingCode&&System.currentTimeMillis()-lastLinkCheck>5000)checkLink();
       if(linked&&!draining&&!initializing&&System.currentTimeMillis()>=nextInit){
         initializing=true;long expectedGeneration=generation;
@@ -156,7 +161,7 @@ public class BridgeService extends Service {
         });
       }
       writeState();
-    }catch(Exception e){initializing=false;nextInit=System.currentTimeMillis()+30000;if(core==null)configurationError="Não foi possível iniciar os controles TCL.";writeState();event("Inicialização TCL: "+root(e).getClass().getSimpleName());}
+    }catch(Exception e){initializing=false;nextInit=System.currentTimeMillis()+30000;if(core==null)configurationError="Não foi possível iniciar os controles TCL.";writeState();Log.e(TAG,"tick failed",root(e));event("Inicialização TCL: "+root(e).getClass().getSimpleName());}
   }
   JSONObject request(String method,String path,JSONObject body)throws Exception{
     HttpsURLConnection c=(HttpsURLConnection)new URL(HOST+path).openConnection();c.setRequestMethod(method);c.setConnectTimeout(15000);c.setReadTimeout(15000);c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json; charset=utf-8");
@@ -192,10 +197,10 @@ public class BridgeService extends Service {
         if(!alive||draining||expectedGeneration!=generation){initializing=false;activationRequestPending=false;return;}
         EmbeddedCore candidate=new EmbeddedCore(this,text->event(text));
         try{candidate.startActivation(initial,profile,(type,value)->nativeActivation(candidate,type,value),restoredExpiry);core=candidate;activationRequestPending=!resumeOnly;event(resumeOnly?"Vínculo em andamento retomado pelo núcleo TCL":"Registro e código delegados ao núcleo TCL original");}
-        catch(Exception|LinkageError e){candidate.stop();activationRequestPending=false;setupError="O núcleo TCL não conseguiu iniciar o vínculo nesta TV.";event(setupError);}
+        catch(Exception|LinkageError e){candidate.stop();activationRequestPending=false;setupError="O núcleo TCL não conseguiu iniciar o vínculo nesta TV.";Log.e(TAG,"activation start",root(e));event(setupError);}
         finally{initializing=false;writeState();}
       });
-    }catch(Exception e){initializing=false;activationRequestPending=false;setupError="Não foi possível preparar o vínculo. Revise a configuração da TV e tente novamente.";event(setupError);writeState();}
+    }catch(Exception e){initializing=false;activationRequestPending=false;setupError="Não foi possível preparar o vínculo. Revise a configuração da TV e tente novamente.";Log.e(TAG,"link preparation",root(e));event(setupError);writeState();}
   }
   void nativeActivation(EmbeddedCore source,int type,String value){
     if(!alive||draining)return;
@@ -216,15 +221,18 @@ public class BridgeService extends Service {
   }
   void checkLink()throws Exception{
     JSONObject profile=RegistryClient.profile(this);configurationError="";JSONObject result=post("/api/v1/oauth/avgState",new JSONObject().put("deviceId",profile.getString("device_id")).put("mac",profile.getString("mac")));requireSuccess(result);
-    boolean previous=linked;linked="enable".equalsIgnoreCase(result.optString("avg_status"));lastLinkCheck=System.currentTimeMillis();
+    readCredentials();
+    boolean previous=linked;boolean cloudLinked="enable".equalsIgnoreCase(result.optString("avg_status"));
+    linked=cloudLinked&&credentials!=null;lastLinkCheck=System.currentTimeMillis();
     if(linked){waitingCode=false;new File(getFilesDir(),"link-code.json").delete();if(!previous)event("Vínculo Alexa confirmado pela TCL");}
+    else if(cloudLinked&&credentials==null&&!waitingCode){new File(getFilesDir(),"link-code.json").delete();if(!previous)event("TV já vinculada na TCL; gere um novo código para recuperar o vínculo");}
     else if(waitingCode&&System.currentTimeMillis()/1000>=codeExpiresAt){waitingCode=false;new File(getFilesDir(),"link-code.json").delete();event("Código expirado. Gere outro em Vincular.");}
   }
   void bindGroup(String code){try{if(code==null||!code.matches("[0-9]{6}"))throw new IOException("Código deve conter seis dígitos");readCredentials();if(credentials==null)throw new IOException("Vincule esta TV primeiro");
     JSONObject result=post("/api/v1/group",new JSONObject().put("access_token",credentials.getString("access_token")).put("code",code).put("version_number",1));requireSuccess(result);event("Vínculo adicional aceito pela TCL");
   }catch(Exception e){event("Adicionar TV: "+e.getMessage());}}
   void updateProfile(){try{readCredentials();if(credentials==null)throw new IOException("TV sem vínculo");JSONObject profile=RegistryClient.profile(this);
-    profile.put("version_number",1).put("access_token",credentials.getString("access_token")).put("sign_key","");requireSuccess(request("PUT","/api/v1/device",profile));event("Dados da TV atualizados na TCL");
+    profile.put("version_number",1).put("access_token",credentials.getString("access_token")).put("sign_key","");requireSuccess(request("PUT","/api/v1/device",profile));getSharedPreferences("bridge",0).edit().putBoolean("profile_mac_synced",true).apply();event("Dados da TV atualizados na TCL");
   }catch(Exception e){event("Atualizar dados: "+e.getMessage());}}
   void logout(){try{readCredentials();if(credentials==null)return;
     JSONObject result=post("/api/v1/device/signoutWithRemove",new JSONObject().put("access_token",credentials.getString("access_token")).put("version_number",1));requireSuccess(result);

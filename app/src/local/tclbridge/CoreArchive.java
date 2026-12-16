@@ -14,9 +14,14 @@ final class CoreArchive {
   static synchronized File prepare(Context context,String apk)throws Exception{
     if(SOURCE.length()!=DESTINATION.length())throw new IllegalStateException("Storage mapping length mismatch");
     boolean sdkShim=false;
-    try{java.lang.reflect.Field sdk=Class.forName("tcl.os.TBuild$VERSION",false,context.getClassLoader()).getField("SDK_INT");sdkShim=sdk.getType()!=int.class||!java.lang.reflect.Modifier.isStatic(sdk.getModifiers());}catch(ReflectiveOperationException|LinkageError e){sdkShim=true;}
-    if(sdkShim)try{Class.forName("com.tcl.os.ITclDeviceInfoManager",false,context.getClassLoader());}catch(ClassNotFoundException e){throw new IOException("TCL SDK metadata unavailable on this firmware");}
-    File original=new File(apk);String sourceKey=apk+":"+original.length()+":"+original.lastModified()+":"+sdkShim;
+    ClassLoader sdkLoader=context.getClassLoader();
+    try{sdkLoader=context.createPackageContext("com.tcl.ttvs",Context.CONTEXT_INCLUDE_CODE|Context.CONTEXT_IGNORE_SECURITY).getClassLoader();}catch(Exception ignored){}
+    try{java.lang.reflect.Field sdk=Class.forName("tcl.os.TBuild$VERSION",false,sdkLoader).getField("SDK_INT");sdkShim=sdk.getType()!=int.class||!java.lang.reflect.Modifier.isStatic(sdk.getModifiers());}catch(ReflectiveOperationException|LinkageError e){sdkShim=true;}
+    if(sdkShim)try{Class.forName("com.tcl.os.ITclDeviceInfoManager",false,sdkLoader);}catch(ClassNotFoundException|LinkageError ignored){}
+    long coreVersion=0;
+    try{coreVersion=context.getPackageManager().getPackageInfo("com.tcl.ttvs",0).getLongVersionCode();}catch(Exception ignored){}
+    boolean legacyCore=coreVersion>0&&coreVersion<105000L;
+    File original=new File(apk);String sourceKey=apk+":"+original.length()+":"+original.lastModified()+":"+sdkShim+":"+legacyCore;
     if(sourceKey.equals(lastSource)&&prepared!=null&&prepared.isFile()&&!prepared.canWrite())return prepared;
     MessageDigest digest=MessageDigest.getInstance("SHA-256");try(InputStream input=new FileInputStream(original)){byte[] buffer=new byte[65536];int n;while((n=input.read(buffer))!=-1)digest.update(buffer,0,n);}
     StringBuilder hash=new StringBuilder();for(byte value:digest.digest())hash.append(String.format(java.util.Locale.ROOT,"%02x",value&255));
@@ -35,7 +40,9 @@ final class CoreArchive {
           try(InputStream in=source.getInputStream(entry)){byte[] buffer=new byte[65536];int count;while((count=in.read(buffer))!=-1)bytes.write(buffer,0,count);}
           byte[] data=bytes.toByteArray();int count=replace(data,SOURCE.getBytes(StandardCharsets.UTF_8),DESTINATION.getBytes(StandardCharsets.UTF_8));replacements+=count;
           int adapted=sdkShim?DexSdkCompat.patch(data):0;sdkChanges+=adapted;
-          if(count>0)data=DexOrderRepair.repair(data);
+          // TTVSCore 10.49.01 (G07/Android 11) keeps a valid string order after the path substitution;
+          // its full dexlib2 scan is too heavy on this old 2 GB board and stalled the tick.
+          if(count>0&&!legacyCore)data=DexOrderRepair.repair(data);
           if(count>0||adapted>0){byte[] signature=MessageDigest.getInstance("SHA-1").digest(java.util.Arrays.copyOfRange(data,32,data.length));System.arraycopy(signature,0,data,12,20);
             Adler32 checksum=new Adler32();checksum.update(data,12,data.length-12);ByteBuffer.wrap(data,8,4).order(ByteOrder.LITTLE_ENDIAN).putInt((int)checksum.getValue());}
           output.putNextEntry(new ZipEntry(name));output.write(data);output.closeEntry();
