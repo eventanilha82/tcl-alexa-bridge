@@ -6,7 +6,7 @@
 - Na configuração inicial da G07, o perfil pode incluir Ethernet e Wi-Fi, conforme as interfaces detectadas. Perfis existentes são preservados. O candidato não migra automaticamente um vínculo que tenha apenas o endereço Wi-Fi.
 - A verificação de ordenação do DEX continua ativa em todas as versões. O candidato ainda precisa demonstrar tempo aceitável de inicialização no TTVSCore 10.49.01 da P635.
 - O [PR #4 do Higor](https://github.com/eventanilha82/tcl-alexa-bridge/pull/4) relata volume, desligamento e despertar via Ethernet na P635 com a adaptação original. O despertar via Wi-Fi não funcionou naquela unidade.
-- Falta testar este APK na P635 e medir na C6K o despertar após pelo menos um minuto. O [teste da 0.5.2 na C6K](qa-v0.5.2.md) é a referência.
+- Falta testar este APK na P635. Na C6K, o proprietário confirmou o despertar após mais de um minuto. O [teste da 0.5.2 na C6K](qa-v0.5.2.md) é a referência.
 
 ## Verificação local
 
@@ -18,7 +18,8 @@ Passaram os testes locais de seleção G07, rejeição de MACs inválidos, contr
 
 - Atualização por cima, sem reler o código de vínculo. O hash instalado conferiu, a ponte retomou em segundo plano e manteve o vínculo, a persistência e a conexão com a nuvem e o SmartAlexa.
 - Dois comandos de volume e um desligamento receberam código de sucesso do SmartAlexa. A TV entrou em espera às 15:17:47 e recebeu o pacote de despertar às 15:18:12, **25 segundos** depois. A TV voltou a ficar ativa.
-- Três comandos da família HDMI receberam código de sucesso. O diagnóstico HDMI-CEC mostrou roteamento para HDMI 1 e HDMI 2. O teste confirma o caminho na C6K de referência. O PS4 e o firmware do Jhon dependem do teste dele.
+- Em um segundo teste, o proprietário confirmou que a TV ligou pelo Echo após mais de um minuto em espera. Os logs disponíveis registraram o ciclo de 25 segundos, sem eventos que permitam medir o segundo. O ADB confirmou o hash da candidata, o vínculo, a nuvem e o SmartAlexa ativos após os testes.
+- O diagnóstico HDMI-CEC mostrou roteamento para HDMI 1 e HDMI 2. O SmartAlexa registrou cinco respostas de sucesso e uma de erro para a família HDMI. O PS4 e o firmware do Jhon dependem do teste dele.
 
 ## English
 
@@ -26,4 +27,4 @@ Passaram os testes locais de seleção G07, rejeição de MACs inválidos, contr
 - New G07 setup can include both Ethernet and Wi-Fi in the device profile. Existing profiles and links are preserved. An existing Wi-Fi-only profile is not migrated automatically.
 - DEX string ordering checks still run for all versions. Startup time on the P635 with TTVSCore 10.49.01 still needs to be measured.
 - The contributor reported working volume, power-off and Ethernet wake on a P635 with the original patch. Wi-Fi wake did not work on that unit.
-- The in-place update preserved the link on the C6K. Two volume requests and a power-off request received successful SmartAlexa callbacks. The TV woke 25 seconds after the power-off callback. Three input requests received successful callbacks, and HDMI-CEC reported routing to HDMI 1 and HDMI 2. Physical testing on the P635 and a full one-minute standby run on the C6K are pending.
+- The in-place update preserved the link on the C6K. Two volume requests and a power-off request received successful SmartAlexa callbacks. The TV woke 25 seconds after the power-off callback. The owner reported a second successful Echo wake after more than one minute in standby. The logs confirm the 25-second cycle and do not provide a separate timed record for the second one. ADB confirmed the candidate checksum, account link, cloud connection and executor after testing. HDMI-CEC reported routing to HDMI 1 and HDMI 2, with five successful HDMI callbacks and one error. Physical testing of this candidate on the P635 is pending.
