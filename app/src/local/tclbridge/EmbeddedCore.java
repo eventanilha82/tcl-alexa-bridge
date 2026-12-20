@@ -143,11 +143,28 @@ final class EmbeddedCore {
       collectSubscriptionInterfaces(iface,interfaces);
     }collectSubscriptionInterfaces(type.getSuperclass(),interfaces);
   }
+  static ClassLoader proxyLoader(ClassLoader fallback,Class<?>... types){
+    if(!TvPreparation.isLegacyG07())return fallback;
+    if(proxyTypesVisible(fallback,types))return fallback;
+    for(Class<?> type:types){
+      ClassLoader own=type.getClassLoader();
+      if(proxyTypesVisible(own,types))return own;
+    }
+    return fallback;
+  }
+  private static boolean proxyTypesVisible(ClassLoader loader,Class<?>[] types){
+    for(Class<?> type:types){
+      try{if(Class.forName(type.getName(),false,loader)!=type)return false;}
+      catch(ClassNotFoundException|LinkageError e){return false;}
+    }
+    return true;
+  }
   Object trackedSubscription(Object delegate){
     Set<Class<?>> protocols=new LinkedHashSet<>();protocols.add(subscriptionType);collectSubscriptionInterfaces(delegate.getClass(),protocols);
+    Class<?>[] ifaces=protocols.toArray(new Class<?>[0]);
     // Preserve public Subscription subinterfaces such as QueueSubscription, including
     // requestFusion/poll, instead of silently disabling the native Rx fusion path.
-    return java.lang.reflect.Proxy.newProxyInstance(loader,protocols.toArray(new Class<?>[0]),(proxy,method,args)->{
+    return java.lang.reflect.Proxy.newProxyInstance(proxyLoader(loader,ifaces),ifaces,(proxy,method,args)->{
       try{Object result=method.invoke(delegate,args);if("cancel".equals(method.getName())&&(args==null||args.length==0))subscriptions.remove(delegate);return result;}
       catch(InvocationTargetException e){throw e.getCause();}
     });
@@ -155,7 +172,7 @@ final class EmbeddedCore {
   void installSubscriptionGuard()throws Exception{
     Class<?> plugins=loader.loadClass("io.reactivex.plugins.RxJavaPlugins");
     Class<?> consumer=loader.loadClass("io.reactivex.functions.Consumer");
-    Object errors=java.lang.reflect.Proxy.newProxyInstance(loader,new Class<?>[]{consumer},(proxy,method,args)->{
+    Object errors=java.lang.reflect.Proxy.newProxyInstance(proxyLoader(loader,consumer),new Class<?>[]{consumer},(proxy,method,args)->{
       if(!stopped&&"accept".equals(method.getName())&&args!=null&&args[0] instanceof Throwable){Throwable cause=(Throwable)args[0];for(int depth=0;depth<8&&cause.getCause()!=null;depth++)cause=cause.getCause();report.accept("Falha do núcleo TCL: "+cause.getClass().getSimpleName());if(!quiesced&&activationEvents!=null)activationEvents.accept(1000,"");}return null;
     });
     plugins.getMethod("setErrorHandler",consumer).invoke(null,errors);
@@ -165,11 +182,11 @@ final class EmbeddedCore {
     if(onSubscribe==null)throw new NoSuchMethodException("FlowableSubscriber.onSubscribe");
     subscriptionType=onSubscribe.getParameterTypes()[0];
     Object previous=plugins.getMethod("getOnFlowableSubscribe").invoke(null);
-    Object guard=java.lang.reflect.Proxy.newProxyInstance(loader,new Class<?>[]{function},(proxy,method,args)->{
+    Object guard=java.lang.reflect.Proxy.newProxyInstance(proxyLoader(loader,function),new Class<?>[]{function},(proxy,method,args)->{
       if(!"apply".equals(method.getName()))return method.getName().equals("toString")?"CoreSubscriptionGuard":null;
       Object target=previous==null?args[1]:function.getMethod("apply",Object.class,Object.class).invoke(previous,args);
       final Object[] subscription={null};
-      return java.lang.reflect.Proxy.newProxyInstance(loader,new Class<?>[]{subscriber},(relay,callback,values)->{
+      return java.lang.reflect.Proxy.newProxyInstance(proxyLoader(loader,subscriber),new Class<?>[]{subscriber},(relay,callback,values)->{
         String name=callback.getName();
         if(name.equals("onSubscribe")){Object value=values[0];synchronized(subscriptions){if(stopped){subscriptionType.getMethod("cancel").invoke(value);return null;}subscription[0]=value;subscriptions.add(value);}Object[] forwarded=values.clone();forwarded[0]=trackedSubscription(value);values=forwarded;}
         if(name.equals("onError")||name.equals("onComplete"))subscriptions.remove(subscription[0]);
@@ -212,7 +229,7 @@ final class EmbeddedCore {
       if(stopped||quiesced){if(reply!=null)reply.writeNoException();return true;}
       return delegate.transact(code,data,reply,flags);
     }};
-    return java.lang.reflect.Proxy.newProxyInstance(loader,new Class<?>[]{callbackType},(proxy,method,args)->{
+    return java.lang.reflect.Proxy.newProxyInstance(proxyLoader(loader,callbackType),new Class<?>[]{callbackType},(proxy,method,args)->{
       if("asBinder".equals(method.getName()))return forwarding;
       if("resultCall".equals(method.getName()))ticket.result((Integer)args[2]);
       if(stopped||quiesced)return null;
@@ -221,7 +238,7 @@ final class EmbeddedCore {
   }
   Object wrapInvoke(Object target,Class<?> iface){
     originalInvoke=target;
-    wrappedInvoke=java.lang.reflect.Proxy.newProxyInstance(loader,new Class<?>[]{iface},(proxy,method,args)->{
+    wrappedInvoke=java.lang.reflect.Proxy.newProxyInstance(proxyLoader(loader,iface),new Class<?>[]{iface},(proxy,method,args)->{
       if((stopped||quiesced)&&"handleActionInvoke".equals(method.getName()))throw new RemoteException("Core stopped");
       if("handleActionInvoke".equals(method.getName())&&args!=null&&args.length==4&&activationEvents!=null){int event=(Integer)args[0];if(event==33||event==34||event==400||event==1000)activationEvents.accept(event,(String)args[1]);}
       if("handleActionInvoke".equals(method.getName())&&args!=null&&args.length==4&&((Integer)args[0])==0){

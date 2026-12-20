@@ -18,7 +18,7 @@ final class PowerAttempt {
     }
   }
   static boolean unsupportedVendorOp(String op,String output){
-    if(!"AUTO_START".equals(op)&&!"ASSOC_START".equals(op))return false;
+    if(!"AUTO_START".equals(op)&&!"ASSOC_START".equals(op)&&!"APP_AUTO_START".equals(op)&&!"TURN_SCREEN_ON".equals(op))return false;
     String message=output.toLowerCase(Locale.ROOT);
     return Pattern.compile("(?m)^(?:error:\\s*)?(?:unknown|unrecognized) (?:operation|op)(?: string)?(?::|\\s)+['\"]?"
       +Pattern.quote(op.toLowerCase(Locale.ROOT))+"['\"]?\\.?\\s*$").matcher(message).find();

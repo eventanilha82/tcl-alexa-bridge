@@ -13,9 +13,12 @@ final class CoreArchive {
   static String lastSource;static File prepared;
   static synchronized File prepare(Context context,String apk)throws Exception{
     if(SOURCE.length()!=DESTINATION.length())throw new IllegalStateException("Storage mapping length mismatch");
+    boolean legacy=TvPreparation.isLegacyG07();
+    ClassLoader sdkLoader=context.getClassLoader();
+    if(legacy)sdkLoader=context.createPackageContext("com.tcl.ttvs",Context.CONTEXT_INCLUDE_CODE|Context.CONTEXT_IGNORE_SECURITY).getClassLoader();
     boolean sdkShim=false;
-    try{java.lang.reflect.Field sdk=Class.forName("tcl.os.TBuild$VERSION",false,context.getClassLoader()).getField("SDK_INT");sdkShim=sdk.getType()!=int.class||!java.lang.reflect.Modifier.isStatic(sdk.getModifiers());}catch(ReflectiveOperationException|LinkageError e){sdkShim=true;}
-    if(sdkShim)try{Class.forName("com.tcl.os.ITclDeviceInfoManager",false,context.getClassLoader());}catch(ClassNotFoundException e){throw new IOException("TCL SDK metadata unavailable on this firmware");}
+    try{java.lang.reflect.Field sdk=Class.forName("tcl.os.TBuild$VERSION",false,sdkLoader).getField("SDK_INT");sdkShim=sdk.getType()!=int.class||!java.lang.reflect.Modifier.isStatic(sdk.getModifiers());}catch(ReflectiveOperationException|LinkageError e){sdkShim=true;}
+    if(sdkShim&&!legacy)try{Class.forName("com.tcl.os.ITclDeviceInfoManager",false,sdkLoader);}catch(ClassNotFoundException e){throw new IOException("TCL SDK metadata unavailable on this firmware");}
     File original=new File(apk);String sourceKey=apk+":"+original.length()+":"+original.lastModified()+":"+sdkShim;
     if(sourceKey.equals(lastSource)&&prepared!=null&&prepared.isFile()&&!prepared.canWrite())return prepared;
     MessageDigest digest=MessageDigest.getInstance("SHA-256");try(InputStream input=new FileInputStream(original)){byte[] buffer=new byte[65536];int n;while((n=input.read(buffer))!=-1)digest.update(buffer,0,n);}

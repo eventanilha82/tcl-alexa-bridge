@@ -10,6 +10,9 @@ public final class PowerAttemptTest {
     assert !PowerAttempt.unsupportedVendorOp("WRITE_SETTINGS","Unknown operation: WRITE_SETTINGS");
     assert !PowerAttempt.unsupportedVendorOp("AUTO_START","Permission denied: AUTO_START");
     assert !PowerAttempt.unsupportedVendorOp("AUTO_START","Unknown operation: ASSOC_START");
+    assert PowerAttempt.unsupportedVendorOp("APP_AUTO_START","Unknown operation: APP_AUTO_START");
+    assert PowerAttempt.unsupportedVendorOp("TURN_SCREEN_ON","Unknown operation string: TURN_SCREEN_ON");
+    assert !PowerAttempt.unsupportedVendorOp("TURN_SCREEN_ON","Permission denied: TURN_SCREEN_ON");
     int[] attempts={0};
     PowerAttempt.run(()->attempts[0]++,()->{throw new AssertionError("rollback on success");});
     assert attempts[0]==1;

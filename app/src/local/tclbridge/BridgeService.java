@@ -216,7 +216,12 @@ public class BridgeService extends Service {
   }
   void checkLink()throws Exception{
     JSONObject profile=RegistryClient.profile(this);configurationError="";JSONObject result=post("/api/v1/oauth/avgState",new JSONObject().put("deviceId",profile.getString("device_id")).put("mac",profile.getString("mac")));requireSuccess(result);
-    boolean previous=linked;linked="enable".equalsIgnoreCase(result.optString("avg_status"));lastLinkCheck=System.currentTimeMillis();
+    boolean previous=linked;
+    boolean cloudLinked="enable".equalsIgnoreCase(result.optString("avg_status"));
+    boolean legacy=TvPreparation.isLegacyG07();
+    if(legacy)readCredentials();
+    linked=cloudLinked&&(!legacy||credentials!=null);
+    lastLinkCheck=System.currentTimeMillis();
     if(linked){waitingCode=false;new File(getFilesDir(),"link-code.json").delete();if(!previous)event("Vínculo Alexa confirmado pela TCL");}
     else if(waitingCode&&System.currentTimeMillis()/1000>=codeExpiresAt){waitingCode=false;new File(getFilesDir(),"link-code.json").delete();event("Código expirado. Gere outro em Vincular.");}
   }
