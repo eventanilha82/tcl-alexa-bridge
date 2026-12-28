@@ -65,7 +65,7 @@ final class RegistryClient {
     for(String field:FIELDS){Object value=input.opt(field);if(value!=null&&value!=JSONObject.NULL&&!(value instanceof String)&&!(value instanceof Number))throw new IOException("Tipo inválido no campo "+field);profile.put(field,value==null||value==JSONObject.NULL?"":String.valueOf(value).trim());}
     String id=profile.optString("device_id"),client=profile.optString("client_type"),firmware=profile.optString("software_version");
     if(id.length()<8||id.length()>128||!id.matches("[A-Za-z0-9:_-]+")||placeholder(id)||id.matches("0+"))throw new IOException("device_id ausente, inválido ou de exemplo; use o identificador real desta TV");
-    if(!client.startsWith("TCL-")||client.length()>128||placeholder(client))throw new IOException("client_type ausente, inválido ou de exemplo");
+    if(!supportedClientType(client))throw new IOException("client_type ausente, inválido ou de exemplo");
     if(firmware.isEmpty()||firmware.length()>128||placeholder(firmware))throw new IOException("software_version ausente, inválida ou de exemplo");
     String country=profile.optString("country");
     if(!country.matches("[0-9]{1,3}")||Integer.parseInt(country)==0)throw new IOException("country deve ser o código numérico TCL desta TV");
@@ -83,6 +83,11 @@ final class RegistryClient {
     if(standby.isEmpty())profile.put("netWork_standby","on");
     else if(!standby.equals("on")&&!standby.equals("off"))throw new IOException("netWork_standby deve ser on ou off");
     return profile;
+  }
+
+  static boolean supportedClientType(String client){
+    return (client.startsWith("TCL-")||DeviceIdentity.isSemp50S62(client))
+        &&client.length()<=128&&!placeholder(client);
   }
 
   private static boolean placeholder(String value){String s=value.toLowerCase(Locale.ROOT);return s.contains("example")||s.contains("exemplo")||s.contains("replace")||s.contains("changeme")||s.contains("your_")||s.contains("seu_")||s.contains("todo")||s.contains("<")||s.contains(">");}

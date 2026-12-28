@@ -10,18 +10,35 @@ import org.json.JSONObject;
 
 /** Collects this TV only. Never copies another installation's identifiers or credentials. */
 final class DeviceIdentity {
+  // Native client type reported by the Semp 50S62 (G09).
+  static boolean isSemp50S62(String client){
+    return "SEM-LA-TC8000-S1".equals(client == null ? null : client.trim());
+  }
+
+  static boolean missingCountry(String country){
+    return country==null||country.trim().isEmpty();
+  }
+
+  static boolean isBrazil(String country){
+    return country!=null&&"BR".equalsIgnoreCase(country.trim());
+  }
+
   static final class Detected {final JSONObject profile;final String source;Detected(JSONObject p,String s){profile=p;source=s;}}
   static Detected collect(Context context,LocalAdb adb)throws Exception{
     boolean legacy=TvPreparation.isLegacyG07();
     String country=Settings.System.getString(context.getContentResolver(),"tcl_sys_country_code");
-    if(legacy&&(country==null||country.trim().isEmpty())){
+    String client=adb.shell("getprop ro.product.clientType");
+    if(legacy&&client.trim().isEmpty())client=adb.shell("getprop persist.tcl.client_type");
+    if(isSemp50S62(client)&&missingCountry(country)){
+      country=adb.shell("getprop ro.odm.tcl.countrycode");
+    }
+    if(legacy&&missingCountry(country)){
       country=context.getResources().getConfiguration().getLocales().get(0).getCountry();
       if(country.isEmpty()&&TimeZone.getDefault().getID().matches(
           "America/(Sao_Paulo|Bahia|Fortaleza|Recife|Manaus|Rio_Branco|Belem|Araguaina|Campo_Grande|Cuiaba|Maceio|Porto_Velho|Boa_Vista|Santarem|Noronha)"))country="BR";
     }
-    if(!"BR".equalsIgnoreCase(country))throw new IOException("Este assistente está validado para TVs TCL configuradas para Brasil. Não altere o país para continuar.");
-    String client=adb.shell("getprop ro.product.clientType"),firmware=adb.shell("getprop ro.software.version_id");
-    if(legacy&&client.trim().isEmpty())client=adb.shell("getprop persist.tcl.client_type");
+    if(!(isSemp50S62(client)?isBrazil(country):"BR".equalsIgnoreCase(country)))throw new IOException("Este assistente está validado para TVs TCL configuradas para Brasil. Não altere o país para continuar.");
+    String firmware=adb.shell("getprop ro.software.version_id");
     Matcher match=Pattern.compile("(?i)\\bMAC:\\s*([0-9a-f]{2}(?::[0-9a-f]{2}){5})").matcher(legacy?optionalShell(adb,"cmd wifi status"):adb.shell("cmd wifi status"));
     String wifi=match.find()?match.group(1).toLowerCase(Locale.ROOT):null;
     String wire=null;

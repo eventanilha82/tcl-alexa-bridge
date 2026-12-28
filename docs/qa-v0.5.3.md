@@ -8,7 +8,13 @@
 - O [PR #4 do Higor](https://github.com/eventanilha82/tcl-alexa-bridge/pull/4) relata volume, desligamento e despertar via Ethernet na P635 com a adaptação original. O despertar via Wi-Fi não funcionou naquela unidade.
 - Falta testar este APK na P635. Na C6K, o proprietário confirmou o despertar após mais de um minuto. O [teste da 0.5.2 na C6K](qa-v0.5.2.md) é a referência.
 
-## Verificação local
+## Semp 50S62 / G09
+
+- A [issue #5](https://github.com/eventanilha82/tcl-alexa-bridge/issues/5) relata Android 12, build `STT2.230203.001.AS23` e SmartAlexa 6.13.25.
+- O build com versionCode 18 aceita o `client_type` original `SEM-LA-TC8000-S1` na preparação e no carregamento do perfil. Se a configuração de país estiver vazia, consulta `ro.odm.tcl.countrycode` para esse modelo. A preparação continua exigindo que o país seja Brasil.
+- Falta testar na TV se a preparação passa, se aparece o código e se o vínculo funciona. Se o teste parar, registrar a etapa, o erro exato, as versões da ponte, firmware, SmartAlexa e TTVSCore e se a TV usa Wi-Fi ou cabo. O teste de HDMI por ADB relatado na issue é independente da Alexa.
+
+## Verificação local do build anterior (versionCode 17)
 
 APK 0.5.3 (versionCode 17), assinado com o mesmo certificado da 0.5.2. SHA-256: `226ef6f2ef408d796c63b5ae893c63bd658f90da1473a61b6d2abcbb6e14de45`.
 
@@ -23,6 +29,7 @@ Passaram os testes locais de seleção G07, rejeição de MACs inválidos, contr
 
 ## English
 
+- The experimental build (versionCode 18) accepts the Semp 50S62 client type `SEM-LA-TC8000-S1`. Setup, activation code generation and Alexa linking still need on-device verification. The C6K evidence below applies to versionCode 17.
 - G07 workarounds apply to Android 11. The setup wizard still verifies the SmartAlexa signing certificate.
 - New G07 setup can include both Ethernet and Wi-Fi in the device profile. Existing profiles and links are preserved. An existing Wi-Fi-only profile is not migrated automatically.
 - DEX string ordering checks still run for all versions. Startup time on the P635 with TTVSCore 10.49.01 still needs to be measured.
